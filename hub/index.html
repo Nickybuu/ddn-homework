@@ -241,8 +241,14 @@ a{color:inherit}
   .task p{grid-column:1;color:var(--soft)}
   .task .acts,.task>.btn{grid-column:2;grid-row:1/3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .task-wrap{scroll-margin-top:12px}
-  .qframe{background:var(--surface);padding:0 0 8px;animation:rise .4s var(--rise) both}
-  .qframe iframe{display:block;width:100%;height:min(85vh,900px);min-height:560px;border:0;background:#fff}
+  .qframe{background:var(--surface)}
+  .qbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 10px;background:var(--field);font-size:var(--small);height:52px}
+  .qbtn{width:40px;height:40px;border-radius:50%;background:var(--surface);font-size:22px;font-weight:700;line-height:1;transition:background .15s}
+  .qbtn:hover{background:var(--pinkfield)}
+  .qbtn:disabled{opacity:.4;cursor:default}
+  .qz{min-width:3.2em;text-align:center;font-weight:700}
+  .qbox{--s:1;position:relative;overflow:hidden;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;background:#fff}
+  .qbox iframe{position:absolute;left:0;top:0;border:0;width:calc(100% / var(--s));height:calc(100% / var(--s));transform:scale(var(--s));transform-origin:0 0}
   .how{background:var(--field);padding:20px 22px;margin-bottom:20px}
   .how b{font-family:"Mali",sans-serif;font-size:var(--lead);display:block;margin-bottom:6px}
   @media (max-width:560px){.task{grid-template-columns:1fr}.task .acts,.task>.btn{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:8px}}
@@ -620,12 +626,40 @@ var TABS = [
       document.createTextNode("โจทย์สุ่มใหม่ทุกครั้งและคละหลายแบบ แตะตัวเลือกแล้วเห็นเฉลยทันที ถ้าตอบผิดจะบอกว่าตัวเลือกที่เลือกผิดเพราะอะไร")
     ]));
     var list = el("div",{class:"tasks"});
+    /* ขนาดเนื้อหาในกรอบ: จอคอมย่อลงให้โจทย์และตัวเลือกพอดีจอ ปรับเองได้ด้วยปุ่ม − / + (จำไว้ในเครื่อง) */
+    var ZOOMS = [0.6,0.7,0.8,0.9,1];
+    function defZoom(){ var w = window.innerWidth; return w >= 1100 ? 0.8 : w >= 700 ? 0.9 : 1; }
+    function getZoom(){ var z = 0; try{ z = parseFloat(localStorage.getItem("hub-zoom")); }catch(e){} return ZOOMS.indexOf(z) >= 0 ? z : defZoom(); }
+    function setZoom(z){ try{ localStorage.setItem("hub-zoom", String(z)); }catch(e){} }
     function closeAll(){
       Array.prototype.forEach.call(list.querySelectorAll(".qframe"), function(f){
         var b = f.parentNode.querySelector(".acts button");
         b.setAttribute("aria-expanded","false"); b.textContent = "เริ่มฝึกในหน้านี้";
         f.remove();
       });
+    }
+    function frameFor(t){
+      var z = getZoom();
+      var fr = el("div",{class:"qframe"});
+      var bar = el("div",{class:"qbar"});
+      var lab = el("span",{class:"qz",text:Math.round(z*100)+"%"});
+      var minus = el("button",{type:"button",class:"qbtn","aria-label":"ย่อขนาด",text:"−"});
+      var plus  = el("button",{type:"button",class:"qbtn","aria-label":"ขยายขนาด",text:"+"});
+      bar.appendChild(el("span",{text:"ขนาด"})); bar.appendChild(minus); bar.appendChild(lab); bar.appendChild(plus);
+      var box = el("div",{class:"qbox"});
+      var ifr = el("iframe",{src:t.url,title:"แบบฝึกหัด "+t.title,allow:"autoplay; fullscreen"});
+      box.appendChild(ifr);
+      function apply(){
+        box.style.setProperty("--s", z);
+        lab.textContent = Math.round(z*100)+"%";
+        minus.disabled = z <= ZOOMS[0]; plus.disabled = z >= ZOOMS[ZOOMS.length-1];
+      }
+      function step(d){ var i = ZOOMS.indexOf(z) + d; if (i < 0 || i >= ZOOMS.length) return; z = ZOOMS[i]; setZoom(z); apply(); }
+      minus.addEventListener("click", function(){ step(-1); });
+      plus.addEventListener("click", function(){ step(1); });
+      apply();
+      fr.appendChild(bar); fr.appendChild(box);
+      return fr;
     }
     c.practice.forEach(function(t, i){
       var row = el("div",{class:"task",style:"--i:"+i},[ el("h3",{text:t.title}), el("p",{text:t.desc}) ]);
@@ -640,9 +674,10 @@ var TABS = [
           var wasOpen = !!wrap.querySelector(".qframe");
           closeAll();                      /* เปิดได้ทีละอัน */
           if (wasOpen) return;
-          wrap.appendChild(el("div",{class:"qframe"},[ el("iframe",{src:t.url,title:"แบบฝึกหัด "+t.title,allow:"autoplay; fullscreen"}) ]));
+          var fr = frameFor(t);
+          wrap.appendChild(fr);
           go.setAttribute("aria-expanded","true"); go.textContent = "ปิดแบบฝึกหัด";
-          wrap.scrollIntoView({behavior:"smooth",block:"start"});
+          fr.scrollIntoView({behavior:"smooth",block:"start"});   /* กรอบสูงเท่าจอ เลื่อนให้พอดีทั้งกรอบ */
         });
       } else row.appendChild(el("span",{class:"btn","aria-disabled":"true",text:"กำลังนำขึ้นเว็บ"}));
       list.appendChild(wrap);
