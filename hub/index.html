@@ -35,6 +35,43 @@
 .btn.quiet{background:var(--field);color:var(--ink)}
 .btn.quiet:hover{background:var(--band)}
 .btn:disabled{opacity:.7;cursor:progress}
+/* ส่วนที่ใช้ร่วมกันทั้งหน้าแรกและหน้าห้อง */
+.qover{position:fixed;inset:0;z-index:40;background:var(--surface);display:flex;flex-direction:column}
+.qover[hidden]{display:none}
+.qover .qframe{flex:1;display:flex;flex-direction:column;min-height:0}
+.qover .qbox{flex:1;height:auto;min-height:0}
+.qbar .qt{margin-right:auto;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qbar .qclose{background:var(--accent);border-radius:999px;padding:0 16px;height:40px;font-weight:700;margin-left:6px}
+.qbar .qclose:hover{background:var(--accent-press)}
+body.noscroll{overflow:hidden}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 16px}
+.clip{background:var(--surface);animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*60ms)}
+.thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:var(--band);overflow:hidden;text-align:left}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--rise)}
+.thumb:hover img{transform:scale(1.04)}
+.thumb .n{position:absolute;left:14px;top:8px;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--l);color:var(--ink);line-height:1}
+.thumb .n.dim{color:#6f88bd}
+.play{position:absolute;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;transition:transform .15s var(--rise)}
+.thumb:hover .play{transform:scale(1.1)}
+.play::before{content:"";margin-left:5px;border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.clip-body{padding:14px 16px 16px}
+.clip-body h3{font-size:var(--lead);line-height:1.3}
+.clip-body p{margin-top:4px;color:var(--soft);font-size:var(--small)}
+.frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.yt{display:inline-block;margin-top:8px;font-size:var(--small);color:var(--ink)}
+.qframe{background:var(--surface)}
+.qbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 10px;background:var(--field);font-size:var(--small);height:52px}
+.qbtn{width:40px;height:40px;border-radius:50%;background:var(--surface);font-size:22px;font-weight:700;line-height:1;transition:background .15s}
+.qbtn:hover{background:var(--pinkfield)}
+.qbtn:disabled{opacity:.4;cursor:default}
+.qz{min-width:3.2em;text-align:center;font-weight:700}
+.qbox{--s:1;position:relative;overflow:hidden;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;background:#fff}
+.qbox iframe{position:absolute;left:0;top:0;border:0;width:calc(100% / var(--s));height:calc(100% / var(--s));transform:scale(var(--s));transform-origin:0 0}
+.empty{background:var(--field);padding:clamp(28px,5vw,52px) clamp(20px,4vw,40px)}
+.empty h3{font-size:var(--l)}
+.empty p{margin-top:8px;color:var(--soft);max-width:52ch}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 .btn[aria-disabled="true"]{background:var(--field);color:var(--soft);pointer-events:none}
 
 html{-webkit-text-size-adjust:100%}
@@ -95,34 +132,49 @@ a{color:inherit}
   .sid .msg a{color:var(--ink)}
   .sid .hint{color:var(--soft);font-size:var(--small)}
   .sid .back-link{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
-  .pick{padding:clamp(36px,6vw,72px) var(--margin) 0}
-  .pick h2{font-size:var(--l)}
-  .pick p{margin-top:6px;color:var(--soft);max-width:56ch}
-  .levels{padding-top:clamp(24px,4vw,40px)}
   .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .fact{background:var(--band2);padding:18px 16px;animation:rise .6s var(--rise) both;animation-delay:calc(.15s + var(--i,0)*90ms)}
   .fact b{display:block;font-family:"Mali",sans-serif;font-size:var(--l);line-height:1}
   .fact span{display:block;margin-top:6px;font-size:var(--small);color:var(--ink)}
   .fact:nth-child(2){background:var(--accent)}
-  .levels{padding:clamp(36px,6vw,72px) var(--margin) 0;display:grid;gap:clamp(32px,5vw,56px)}
-  .level{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px 32px;align-items:start}
-  .level h2{font-size:var(--l);animation:rise .5s var(--rise) both}
-  .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
-  .room{display:block;text-align:left;background:var(--surface);padding:18px 18px 16px;min-height:112px;
+  .lib{padding:clamp(40px,6vw,80px) var(--margin) 0}
+  .lib h2,.roomlinks h2{font-size:var(--l)}
+  .lib-lede,.roomlinks p{margin-top:6px;max-width:60ch}
+  .filters{display:grid;gap:10px;margin:24px 0 28px}
+  .fgroup{display:flex;flex-wrap:wrap;gap:8px}
+  .fchip{background:var(--surface);border-radius:999px;padding:8px 18px;min-height:46px;font-weight:500;transition:background .15s,transform .15s var(--rise)}
+  .fchip:hover{background:var(--pinkfield)}
+  .fchip:active{transform:scale(.97)}
+  .fchip[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:700}
+  .fchip small{font-size:var(--small);opacity:.8;margin-left:4px}
+  .lib-sec+.lib-sec{margin-top:clamp(36px,5vw,56px)}
+  .lib-sec>h3{font-size:var(--l);margin-bottom:14px}
+  .qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+  .qcard{background:var(--surface);padding:20px 20px 18px;display:flex;flex-direction:column;gap:8px;animation:rise .45s var(--rise) both;animation-delay:calc(var(--i,0)*50ms)}
+  .qcard .lv{align-self:flex-start;background:var(--band);border-radius:999px;padding:2px 12px;font-size:var(--small);font-weight:700}
+  .qcard h4{font-family:"Mali",sans-serif;font-size:var(--lead);line-height:1.3;margin:0}
+  .qcard p{flex:1;color:var(--soft)}
+  .qcard .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .lib-empty{background:var(--field);padding:20px 22px}
+  .roomlinks{padding:clamp(48px,7vw,96px) var(--margin) 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 40px;align-items:start}
+  .roomlinks .rooms{margin-top:0}
+  .roomlinks .rl-text{grid-column:1}
+  @media (max-width:820px){.roomlinks{grid-template-columns:1fr}}
+  .rooms{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .room{display:block;text-align:left;background:var(--surface);border-radius:999px;padding:8px 20px;min-height:46px;
     animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*70ms);transition:background .15s,color .15s,transform .15s var(--rise)}
-  .room:hover{background:var(--pinkfield);transform:translateY(-3px)}
+  .room:hover{background:var(--pinkfield)}
   .room:active{transform:scale(.98)}
-  .room b{display:block;font-family:"Mali",sans-serif;font-size:var(--l);line-height:1.05}
-  .room span{display:block;margin-top:8px;font-size:var(--small);color:var(--soft)}
+  .room b{font-family:"Mali",sans-serif;font-size:var(--body)}
+  .room span{display:none}
   .room:hover span{color:var(--ink)}
-  .multi{margin:40px var(--margin) 0;background:var(--field);padding:20px 24px}
   @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-  @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"text" "facts" "go"}.level{grid-template-columns:1fr}}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"text" "facts" "go"}}
   </style>
   <section class="hero">
     <div class="hero-text">
       <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
-      <p class="lede">คลิปสรุป โจทย์ให้ฝึกทำ ใบงาน งานค้างและวันลา รวมไว้ที่เดียว ใส่รหัสนักเรียนแล้วเข้าห้องของตัวเองได้เลย</p>
+      <p class="lede">นักเรียนใส่รหัสแล้วเข้าห้องของตัวเอง ดูงานค้าง วันลา คลิป และแบบฝึก ส่วนคลังสื่อด้านล่างเปิดให้ทุกคน</p>
     </div>
     <div class="facts" id="facts"></div>
     <div class="go">
@@ -137,9 +189,22 @@ a{color:inherit}
       </form>
     </div>
   </section>
-  <section class="pick"><h2>เลือกห้องเอง</h2><p>ยังไม่มีรหัสนักเรียน? เข้าดูคลิปและแบบฝึกได้เลย แต่จะไม่เห็นงานค้างของตัวเอง</p></section>
-  <section class="levels" id="levels" aria-label="เลือกห้องเรียน"></section>
-  <p class="multi">เรียนกับครูนิกหลายวิชา? พอเข้าห้องแล้ว จะมีปุ่มเลือกวิชาอยู่ด้านบน</p>
+  <section class="lib" id="lib">
+    <h2>คลังสื่อการเรียนรู้</h2>
+    <p class="lib-lede">เปิดให้ทุกคน ทั้งนักเรียน ผู้ปกครอง และคุณครู เลือกระดับชั้นหรือประเภทสื่อได้เลย</p>
+    <div class="filters">
+      <div class="fgroup" id="f-level" role="group" aria-label="ระดับชั้น"></div>
+      <div class="fgroup" id="f-type" role="group" aria-label="ประเภทสื่อ"></div>
+    </div>
+    <div id="lib-list"></div>
+  </section>
+  <section class="roomlinks">
+    <div class="rl-text">
+      <h2>หน้าห้องเรียน</h2>
+      <p>นักเรียนของครูนิกใส่รหัสด้านบนเพื่อเข้าห้องตัวเอง ปุ่มเหล่านี้ไว้ให้คุณครูและผู้สนใจดูตัวอย่างหน้าห้อง</p>
+    </div>
+    <div class="rooms" id="levels" aria-label="หน้าห้องเรียน"></div>
+  </section>
 </template>
 
 <template id="tpl-room">
@@ -217,22 +282,6 @@ a{color:inherit}
   .grp{margin:0 0 8px;font-size:var(--l)}
   .grp-note{max-width:62ch;color:var(--soft);margin-bottom:20px}
   .grp-wrap+.grp-wrap{margin-top:clamp(36px,6vw,64px)}
-  .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 16px}
-  .clip{background:var(--surface);animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*60ms)}
-  .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:var(--band);overflow:hidden;text-align:left}
-  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--rise)}
-  .thumb:hover img{transform:scale(1.04)}
-  .thumb .n{position:absolute;left:14px;top:8px;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--l);color:var(--ink);line-height:1}
-  .thumb .n.dim{color:#6f88bd}
-  .play{position:absolute;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;transition:transform .15s var(--rise)}
-  .thumb:hover .play{transform:scale(1.1)}
-  .play::before{content:"";margin-left:5px;border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent}
-  .clip-body{padding:14px 16px 16px}
-  .clip-body h3{font-size:var(--lead);line-height:1.3}
-  .clip-body p{margin-top:4px;color:var(--soft);font-size:var(--small)}
-  .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
-  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .yt{display:inline-block;margin-top:8px;font-size:var(--small);color:var(--ink)}
 
   .tasks{display:grid;gap:12px}
   .task{background:var(--surface);padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;
@@ -241,21 +290,10 @@ a{color:inherit}
   .task p{grid-column:1;color:var(--soft)}
   .task .acts,.task>.btn{grid-column:2;grid-row:1/3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .task-wrap{scroll-margin-top:12px}
-  .qframe{background:var(--surface)}
-  .qbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:6px 10px;background:var(--field);font-size:var(--small);height:52px}
-  .qbtn{width:40px;height:40px;border-radius:50%;background:var(--surface);font-size:22px;font-weight:700;line-height:1;transition:background .15s}
-  .qbtn:hover{background:var(--pinkfield)}
-  .qbtn:disabled{opacity:.4;cursor:default}
-  .qz{min-width:3.2em;text-align:center;font-weight:700}
-  .qbox{--s:1;position:relative;overflow:hidden;height:calc(100vh - 52px);height:calc(100dvh - 52px);min-height:480px;background:#fff}
-  .qbox iframe{position:absolute;left:0;top:0;border:0;width:calc(100% / var(--s));height:calc(100% / var(--s));transform:scale(var(--s));transform-origin:0 0}
   .how{background:var(--field);padding:20px 22px;margin-bottom:20px}
   .how b{font-family:"Mali",sans-serif;font-size:var(--lead);display:block;margin-bottom:6px}
   @media (max-width:560px){.task{grid-template-columns:1fr}.task .acts,.task>.btn{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:8px}}
 
-  .empty{background:var(--field);padding:clamp(28px,5vw,52px) clamp(20px,4vw,40px)}
-  .empty h3{font-size:var(--l)}
-  .empty p{margin-top:8px;color:var(--soft);max-width:52ch}
   .res{display:grid;gap:12px}
   .res a{display:block;background:var(--surface);padding:18px 22px;text-decoration:none;font-weight:500;font-size:var(--lead);transition:background .15s,color .15s}
   .res a:hover{background:var(--pinkfield)}
@@ -341,6 +379,14 @@ var CONTENT = {
       { title:"ฟังก์ชันและกราฟ", desc:"ฟังก์ชันเชิงเส้น ขั้นบันได เอกซ์โพเนนเชียล และฟังก์ชันประยุกต์", url:"https://nickybuu.github.io/function-m5/" }
     ], worksheets:[], summaries:[] }
 };
+
+/* แบบฝึกหัดอื่น ๆ ที่ไม่ได้อยู่ในวิชาที่สอนเทอมนี้ แสดงเฉพาะในคลังสื่อหน้าแรก */
+var EXTRA_PRACTICE = [
+  { level:"ม.4", title:"ความสัมพันธ์และฟังก์ชัน", desc:"ความสัมพันธ์และฟังก์ชัน ค่าของฟังก์ชันและกราฟ พีชคณิตและฟังก์ชันประกอบ ฟังก์ชันผกผัน", url:"https://nickybuu.github.io/relation-function-m4/" },
+  { level:"ม.4", title:"ตรรกศาสตร์เบื้องต้น", desc:"ประพจน์ผสม นิเสธและค่าความจริง ย้อนหาค่า และแปลข้อความ", url:"https://nickybuu.github.io/Logic-m4/" },
+  { level:"เตรียมสอบ", title:"CSCA 数学", desc:"เซตและอสมการ ฟังก์ชัน ลำดับและอนุกรม เรขาคณิตและพีชคณิต ความน่าจะเป็นและสถิติ", url:"https://nickybuu.github.io/csca-ddn-math/" }
+];
+var SUBJECT_LEVEL = { math1:"ม.1", ijso:"ม.1", math3:"ม.3", math5:"ม.5" };
 
 var TABS = [
   { id:"clips",    label:"คลิป" },
@@ -443,10 +489,10 @@ var TABS = [
 
     /* ตัวเลขทั้งหมดนับจากข้อมูลจริงด้านบน ไม่พิมพ์เอง */
     var nSubjects = {}; ROOMS.forEach(function(r){ r.subjects.forEach(function(s){ nSubjects[s]=1; }); });
-    var nClips = 0;
+    var nClips = 0, nQuiz = libraryItems().quiz.length;
     Object.keys(CONTENT).forEach(function(k){ (CONTENT[k].clips||[]).forEach(function(g){ nClips += g.items.length; }); });
     var facts = $("#facts");
-    [[ROOMS.length,"ห้องเรียน"],[Object.keys(nSubjects).length,"รายวิชา"],[nClips,"คลิปสรุป"]].forEach(function(f){
+    [[nQuiz,"เว็บแบบฝึกหัด"],[nClips,"คลิปสรุป"],[ROOMS.length,"ห้องเรียน"]].forEach(function(f){
       facts.appendChild(el("div",{class:"fact",style:"--i:"+facts.children.length},[ el("b",{text:String(f[0])}), el("span",{text:f[1]}) ]));
     });
 
@@ -487,21 +533,14 @@ var TABS = [
       });
     });
 
-    var box = $("#levels"), levels = [], idx = 0;
-    ROOMS.forEach(function(r){ if (levels.indexOf(r.level) < 0) levels.push(r.level); });
-    levels.forEach(function(lv){
-      var rs = ROOMS.filter(function(r){ return r.level===lv; });
-      var grid = el("div",{class:"rooms"});
-      rs.forEach(function(r){
-        var names = r.subjects.map(function(s){ return SUBJECTS[s].short + " " + SUBJECTS[s].code; }).join(" · ");
-        var b = el("button",{class:"room","data-room":r.id,type:"button",style:"--i:"+(idx++)},[
-          el("b",{text:r.label}), el("span",{text:names}) ]);
-        b.addEventListener("click", function(){ showRoom(r.id); });
-        grid.appendChild(b);
-      });
-      var h = el("h2",{text:lv,"aria-label":rs[0].full});
-      box.appendChild(el("div",{class:"level"},[ h, grid ]));
+    var box = $("#levels");
+    ROOMS.forEach(function(r, idx){
+      var names = r.subjects.map(function(k){ return SUBJECTS[k].code; }).join(" · ");
+      var b = el("button",{class:"room","data-room":r.id,type:"button","aria-label":r.label+" "+names},[ el("b",{text:r.label}), el("span",{text:names}) ]);
+      b.addEventListener("click", function(){ showRoom(r.id); });
+      box.appendChild(b);
     });
+    drawLibrary();
     window.scrollTo(0,0);
   }
 
@@ -615,6 +654,125 @@ var TABS = [
     return card;
   }
 
+  /* ---------- กรอบแบบฝึกหัด (ใช้ทั้งในหน้าห้องและคลังสื่อ) ----------
+     จอคอมย่อเนื้อหาลงให้โจทย์และตัวเลือกพอดีจอ ปรับเองได้ด้วยปุ่ม − / + (จำไว้ในเครื่อง) */
+  var ZOOMS = [0.6,0.7,0.8,0.9,1];
+  function defZoom(){ var w = window.innerWidth; return w >= 1100 ? 0.8 : w >= 700 ? 0.9 : 1; }
+  function getZoom(){ var z = 0; try{ z = parseFloat(localStorage.getItem("hub-zoom")); }catch(e){} return ZOOMS.indexOf(z) >= 0 ? z : defZoom(); }
+  function setZoom(z){ try{ localStorage.setItem("hub-zoom", String(z)); }catch(e){} }
+  function quizFrame(t, lead){
+    var z = getZoom();
+    var fr = el("div",{class:"qframe"});
+    var bar = el("div",{class:"qbar"});
+    var lab = el("span",{class:"qz",text:Math.round(z*100)+"%"});
+    var minus = el("button",{type:"button",class:"qbtn","aria-label":"ย่อขนาด",text:"−"});
+    var plus  = el("button",{type:"button",class:"qbtn","aria-label":"ขยายขนาด",text:"+"});
+    if (lead) bar.appendChild(lead);
+    bar.appendChild(el("span",{text:"ขนาด"})); bar.appendChild(minus); bar.appendChild(lab); bar.appendChild(plus);
+    var box = el("div",{class:"qbox"});
+    box.appendChild(el("iframe",{src:t.url,title:"แบบฝึกหัด "+t.title,allow:"autoplay; fullscreen"}));
+    function apply(){
+      box.style.setProperty("--s", z);
+      lab.textContent = Math.round(z*100)+"%";
+      minus.disabled = z <= ZOOMS[0]; plus.disabled = z >= ZOOMS[ZOOMS.length-1];
+    }
+    function step(d){ var i = ZOOMS.indexOf(z) + d; if (i < 0 || i >= ZOOMS.length) return; z = ZOOMS[i]; setZoom(z); apply(); }
+    minus.addEventListener("click", function(){ step(-1); });
+    plus.addEventListener("click", function(){ step(1); });
+    apply();
+    fr.appendChild(bar); fr.appendChild(box);
+    fr._bar = bar;
+    return fr;
+  }
+  /* เปิดแบบฝึกเต็มจอทับหน้าเดิม (ใช้ในคลังสื่อหน้าแรก) */
+  var lastFocus = null;
+  function openQuiz(t){
+    closeQuiz();
+    lastFocus = document.activeElement;
+    var ov = el("div",{class:"qover",id:"qover",role:"dialog","aria-modal":"true","aria-label":"แบบฝึกหัด "+t.title});
+    var fr = quizFrame(t, el("span",{class:"qt",text:t.title}));
+    var x = el("button",{type:"button",class:"qclose",text:"ปิด"});
+    x.addEventListener("click", closeQuiz);
+    fr._bar.appendChild(x);
+    ov.appendChild(fr);
+    document.body.appendChild(ov);
+    document.body.classList.add("noscroll");
+    x.focus();
+  }
+  function closeQuiz(){
+    var ov = document.getElementById("qover");
+    if (!ov) return;
+    ov.remove(); document.body.classList.remove("noscroll");
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeQuiz(); });
+
+  /* ---------- คลังสื่อ (หน้าแรก) ---------- */
+  function libraryItems(){
+    var quiz = [], clips = [], sheets = [];
+    Object.keys(CONTENT).forEach(function(k){
+      var lv = SUBJECT_LEVEL[k], c = CONTENT[k];
+      (c.practice||[]).forEach(function(t){ if (t.url) quiz.push({ level:lv, title:t.title, desc:t.desc, url:t.url }); });
+      (c.clips||[]).forEach(function(g){ g.items.forEach(function(it){ clips.push({ level:lv, it:it }); }); });
+      (c.worksheets||[]).forEach(function(w){ sheets.push({ level:lv, title:w.title, url:w.url }); });
+    });
+    EXTRA_PRACTICE.forEach(function(t){ quiz.push(t); });
+    return { quiz:quiz, clips:clips, sheets:sheets };
+  }
+  var LIB_TYPES = [ {id:"all",label:"ทั้งหมด"}, {id:"quiz",label:"แบบฝึกหัด"}, {id:"clips",label:"คลิป"}, {id:"sheets",label:"ใบงาน"} ];
+  var libState = { level:"all", type:"all" };
+  function drawLibrary(){
+    var L = libraryItems();
+    var levels = [];
+    [L.quiz, L.clips, L.sheets].forEach(function(arr){ arr.forEach(function(x){ if (levels.indexOf(x.level) < 0) levels.push(x.level); }); });
+    var order = ["ม.1","ม.2","ม.3","ม.4","ม.5","ม.6","เตรียมสอบ"];
+    levels.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); });
+    function count(arr){ return arr.filter(function(x){ return libState.level==="all" || x.level===libState.level; }).length; }
+    function chip(text, on, n, fn){
+      var b = el("button",{type:"button",class:"fchip","aria-pressed": on ? "true":"false"},[ text ]);
+      if (n != null) b.appendChild(el("small",{text:"("+n+")"}));
+      b.addEventListener("click", fn); return b;
+    }
+    var fl = $("#f-level"); fl.textContent = "";
+    fl.appendChild(chip("ทุกระดับ", libState.level==="all", null, function(){ libState.level="all"; drawLibrary(); }));
+    levels.forEach(function(lv){ fl.appendChild(chip(lv, libState.level===lv, null, function(){ libState.level=lv; drawLibrary(); })); });
+    var ft = $("#f-type"); ft.textContent = "";
+    LIB_TYPES.forEach(function(t){
+      var n = t.id==="all" ? null : count(L[t.id]);
+      ft.appendChild(chip(t.label, libState.type===t.id, n, function(){ libState.type=t.id; drawLibrary(); }));
+    });
+
+    var out = $("#lib-list"); out.textContent = "";
+    function pass(x){ return libState.level==="all" || x.level===libState.level; }
+    function sec(title){ var s = el("div",{class:"lib-sec"},[ el("h3",{text:title}) ]); out.appendChild(s); return s; }
+    var show = function(id){ return libState.type==="all" || libState.type===id; };
+    if (show("quiz")){
+      var s1 = sec("แบบฝึกหัด"), q = L.quiz.filter(pass);
+      if (!q.length) s1.appendChild(el("p",{class:"lib-empty",text:"ยังไม่มีแบบฝึกหัดของระดับชั้นนี้"}));
+      else {
+        var g = el("div",{class:"qcards"});
+        q.forEach(function(t, i){
+          var go = el("button",{class:"btn",type:"button",text:"ฝึกเลย"});
+          go.addEventListener("click", function(){ openQuiz(t); });
+          g.appendChild(el("article",{class:"qcard",style:"--i:"+i},[
+            el("span",{class:"lv",text:t.level}), el("h4",{text:t.title}), el("p",{text:t.desc}),
+            el("div",{class:"acts"},[ go, el("a",{class:"btn quiet",href:t.url,target:"_blank",rel:"noopener",text:"เปิดแท็บใหม่"}) ]) ]));
+        });
+        s1.appendChild(g);
+      }
+    }
+    if (show("clips")){
+      var s2 = sec("คลิปสรุปความรู้"), cl = L.clips.filter(pass);
+      if (!cl.length) s2.appendChild(el("p",{class:"lib-empty",text:"ยังไม่มีคลิปของระดับชั้นนี้"}));
+      else { var g2 = el("div",{class:"clips"}); cl.forEach(function(x, i){ g2.appendChild(clipCard(x.it, i+1)); }); s2.appendChild(g2); }
+    }
+    if (show("sheets")){
+      var s3 = sec("ใบงาน"), sh = L.sheets.filter(pass);
+      if (!sh.length) s3.appendChild(el("p",{class:"lib-empty",text:"ครูนิกกำลังทยอยนำใบงานขึ้นเว็บ ไว้มาดูใหม่เร็ว ๆ นี้นะ"}));
+      else { var g3 = el("div",{class:"res"}); sh.forEach(function(w){ g3.appendChild(el("a",{href:w.url,target:"_blank",rel:"noopener",text:w.title + " (" + w.level + ")"})); }); s3.appendChild(g3); }
+    }
+  }
+
   /* ---------- ฝึกโจทย์ ---------- */
   function drawPractice(p, c){
     if (!c.practice || !c.practice.length){
@@ -626,11 +784,6 @@ var TABS = [
       document.createTextNode("โจทย์สุ่มใหม่ทุกครั้งและคละหลายแบบ แตะตัวเลือกแล้วเห็นเฉลยทันที ถ้าตอบผิดจะบอกว่าตัวเลือกที่เลือกผิดเพราะอะไร")
     ]));
     var list = el("div",{class:"tasks"});
-    /* ขนาดเนื้อหาในกรอบ: จอคอมย่อลงให้โจทย์และตัวเลือกพอดีจอ ปรับเองได้ด้วยปุ่ม − / + (จำไว้ในเครื่อง) */
-    var ZOOMS = [0.6,0.7,0.8,0.9,1];
-    function defZoom(){ var w = window.innerWidth; return w >= 1100 ? 0.8 : w >= 700 ? 0.9 : 1; }
-    function getZoom(){ var z = 0; try{ z = parseFloat(localStorage.getItem("hub-zoom")); }catch(e){} return ZOOMS.indexOf(z) >= 0 ? z : defZoom(); }
-    function setZoom(z){ try{ localStorage.setItem("hub-zoom", String(z)); }catch(e){} }
     function closeAll(){
       Array.prototype.forEach.call(list.querySelectorAll(".qframe"), function(f){
         var b = f.parentNode.querySelector(".acts button");
@@ -638,29 +791,7 @@ var TABS = [
         f.remove();
       });
     }
-    function frameFor(t){
-      var z = getZoom();
-      var fr = el("div",{class:"qframe"});
-      var bar = el("div",{class:"qbar"});
-      var lab = el("span",{class:"qz",text:Math.round(z*100)+"%"});
-      var minus = el("button",{type:"button",class:"qbtn","aria-label":"ย่อขนาด",text:"−"});
-      var plus  = el("button",{type:"button",class:"qbtn","aria-label":"ขยายขนาด",text:"+"});
-      bar.appendChild(el("span",{text:"ขนาด"})); bar.appendChild(minus); bar.appendChild(lab); bar.appendChild(plus);
-      var box = el("div",{class:"qbox"});
-      var ifr = el("iframe",{src:t.url,title:"แบบฝึกหัด "+t.title,allow:"autoplay; fullscreen"});
-      box.appendChild(ifr);
-      function apply(){
-        box.style.setProperty("--s", z);
-        lab.textContent = Math.round(z*100)+"%";
-        minus.disabled = z <= ZOOMS[0]; plus.disabled = z >= ZOOMS[ZOOMS.length-1];
-      }
-      function step(d){ var i = ZOOMS.indexOf(z) + d; if (i < 0 || i >= ZOOMS.length) return; z = ZOOMS[i]; setZoom(z); apply(); }
-      minus.addEventListener("click", function(){ step(-1); });
-      plus.addEventListener("click", function(){ step(1); });
-      apply();
-      fr.appendChild(bar); fr.appendChild(box);
-      return fr;
-    }
+    var frameFor = function(t){ return quizFrame(t); };
     c.practice.forEach(function(t, i){
       var row = el("div",{class:"task",style:"--i:"+i},[ el("h3",{text:t.title}), el("p",{text:t.desc}) ]);
       var wrap = el("div",{class:"task-wrap"},[ row ]);
