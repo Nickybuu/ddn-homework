@@ -154,8 +154,40 @@ a{color:inherit}
   .owe-s{background:var(--field);padding:16px 20px}
   .owe-s h4{font-family:"Mali",sans-serif;font-size:var(--lead)}
   .owe-s ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
-  .owe-s li{background:var(--surface);padding:10px 14px}
-  .owe-s li small{display:block;color:var(--soft);font-size:var(--small)}
+  .owe-s li{background:var(--surface)}
+  .tag{display:inline-block;border-radius:999px;padding:2px 12px;font-size:var(--small);font-weight:700;white-space:nowrap}
+  .t-ค{background:var(--accent)}
+  .t-ล{background:#fde2b3}
+  .t-ลส{background:#c4ecd6}
+  .t-ลม{background:var(--band)}
+  .t-ส,.t-ม{background:var(--field)}
+  .item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 12px;width:100%;padding:10px 14px;min-height:48px}
+  .item>div:first-child{flex:1 1 11em;min-width:0}
+  .item .when{font-weight:700}
+  .item .what{color:var(--soft);font-size:var(--small)}
+  .item .more{color:var(--ink);font-size:var(--small);text-decoration:underline;text-underline-offset:3px}
+  .owe-s details{background:var(--surface)}
+  .owe-s summary{list-style:none;cursor:pointer}
+  .owe-s summary::-webkit-details-marker{display:none}
+  .owe-s .wbody{padding:4px 14px 14px}
+  .wdesc{white-space:pre-wrap;margin-bottom:10px}
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px}
+  .gal img{width:100%;display:block;cursor:zoom-in;background:var(--field)}
+  .gal .ph{background:var(--field);padding:24px;text-align:center;color:var(--soft)}
+  .sum2{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .sum2 div{background:var(--pinkfield);padding:12px 18px}
+  .sum2 b{display:block;font-family:"Mali",sans-serif;font-size:var(--l);line-height:1}
+  .sum2 span{font-size:var(--small)}
+  .hist{margin-top:12px}
+  .hist summary{font-weight:500;padding:12px 14px;min-height:48px;display:flex;align-items:center}
+  .hist ul{padding:0 10px 10px}
+  .abs li{background:var(--surface)}
+  .hist ul,.abs ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+  .abs{margin-top:20px}
+  .abs h4{font-family:"Mali",sans-serif;font-size:var(--lead)}
+  #lb{position:fixed;inset:0;background:rgba(37,64,122,.9);display:grid;place-items:center;padding:16px;z-index:50;cursor:zoom-out}
+  #lb[hidden]{display:none}
+  #lb img{max-width:100%;max-height:100%}
   .sid-in{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
   .sid-in input{flex:1 1 180px;min-height:52px;border:0;background:var(--field);padding:0 16px;font:inherit;font-size:var(--lead)}
   .sid-in input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -582,31 +614,102 @@ var TABS = [
   }
 
   /* ---------- ตรวจงานค้างส่ง ---------- */
+  var STATUS = {
+    "ส":["ส่งแล้ว","t-ส"], "ค":["ค้างส่ง","t-ค"], "ล":["ลา/ขาด ต้องตามงาน","t-ล"],
+    "ลส":["ลา/ขาด ส่งงานแล้ว","t-ลส"], "ม":["มาเรียน (ไม่มีงาน)","t-ม"], "ลม":["ลา/ขาด (ไม่มีงาน)","t-ลม"]
+  };
+  function tagOf(k){ var t = STATUS[k]; return t ? el("span",{class:"tag "+t[1],text:t[0]}) : null; }
+  function openLb(u){
+    var lb = $("#lb");
+    if (!lb){ lb = el("div",{id:"lb",role:"dialog","aria-label":"รูปงาน"},[ el("img",{alt:"รูปงาน"}) ]); lb.addEventListener("click", function(){ lb.hidden = true; }); document.body.appendChild(lb); }
+    lb.querySelector("img").src = u; lb.hidden = false;
+  }
+  document.addEventListener("keydown", function(e){ var lb = $("#lb"); if (e.key==="Escape" && lb) lb.hidden = true; });
+  function loadImgs(ids, gal){
+    var code = loadSid();
+    ids.forEach(function(id){
+      var ph = el("div",{class:"ph",text:"กำลังโหลดรูป..."}); gal.appendChild(ph);
+      fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:"image", args:[code, id] }) })
+        .then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
+        .then(function(j){
+          var u = j && j.ok ? j.v : null;
+          if (!u){ ph.textContent = "โหลดรูปไม่ได้"; return; }
+          var im = el("img",{alt:"รูปงาน",src:u});
+          im.addEventListener("click", function(){ openLb(u); });
+          gal.replaceChild(im, ph);
+        })
+        .catch(function(){ ph.textContent = "โหลดรูปไม่ได้"; });
+    });
+  }
+  function itemRow(it, plain){
+    var li = el("li");
+    var left = el("div");
+    left.appendChild(el("div",{class:"when",text:it.label + " · คาบ " + it.p}));
+    var what = [it.work, it.room ? "ห้อง "+it.room : ""].filter(Boolean).join(" · ");
+    if (what) left.appendChild(el("div",{class:"what",text:what}));
+    var t = tagOf(it.k);
+    if (!it.det || plain){
+      var box = el("div",{class:"item"},[ left ]); if (t) box.appendChild(t);
+      li.appendChild(box); return li;
+    }
+    var d = el("details"), sm = el("summary",{class:"item"});
+    var n = (it.det.imgs || []).length;
+    left.appendChild(el("div",{class:"more",text: n ? "ดูรายละเอียดและรูป ("+n+" รูป)" : "ดูรายละเอียดงาน"}));
+    sm.appendChild(left); if (t) sm.appendChild(t);
+    d.appendChild(sm);
+    var body = el("div",{class:"wbody"});
+    if (it.det.desc) body.appendChild(el("p",{class:"wdesc",text:it.det.desc}));
+    var gal = el("div",{class:"gal"}); body.appendChild(gal); d.appendChild(body);
+    var loaded = false;
+    d.addEventListener("toggle", function(){ if (d.open && !loaded){ loaded = true; loadImgs(it.det.imgs || [], gal); } });
+    li.appendChild(d); return li;
+  }
+  function fig(n, label){ return el("div",{},[ el("b",{text:String(n)}), el("span",{text:label}) ]); }
+
   function drawCheck(p){
     var box = el("div",{class:"check"});
-    box.appendChild(el("h3",{text:"งานค้างส่งของฉัน"}));
+    box.appendChild(el("h3",{text:"งานค้างส่งและวันที่ลา/ขาดของฉัน"}));
     var d = state.student;
     if (d){
       var n = owedCount(d);
       box.appendChild(el("p",{text: n ? "ตอนนี้ยังค้างอยู่ " + n + " งาน รีบส่งให้ครบนะ" : "ไม่มีงานค้าง เยี่ยมมาก"}));
+      var sm = el("div",{class:"sum2"});
+      sm.appendChild(fig(n,"งานค้างทั้งหมด"));
+      if (d.lateTotal) sm.appendChild(fig(d.lateTotal,"ค้างส่ง"));
+      if (d.absentTotal) sm.appendChild(fig(d.absentTotal,"ลา/ขาด ต้องตามงาน"));
+      box.appendChild(sm);
+
       var wrap = el("div",{class:"owe"});
+      var absAll = [];
       (d.subjects||[]).forEach(function(sj){
-        if (!sj.owed || !sj.owed.length) return;
-        var sec = el("div",{class:"owe-s"},[ el("h4",{text:sj.code + " · ค้าง " + sj.owed.length + " งาน"}) ]);
-        var ul = el("ul");
-        sj.owed.forEach(function(it){
-          var li = el("li",{text:it.label + " · คาบ " + it.p});
-          var what = [it.work, it.room ? "ห้อง "+it.room : ""].filter(Boolean).join(" · ");
-          if (what) li.appendChild(el("small",{text:what}));
-          ul.appendChild(li);
-        });
-        sec.appendChild(ul); wrap.appendChild(sec);
+        var sec = el("div",{class:"owe-s"});
+        sec.appendChild(el("h4",{text: sj.code + " · " + (sj.owed && sj.owed.length ? "ค้าง "+sj.owed.length+" งาน" : "ไม่มีงานค้าง")}));
+        if (sj.owed && sj.owed.length){
+          var ul = el("ul"); sj.owed.forEach(function(it){ ul.appendChild(itemRow(it)); }); sec.appendChild(ul);
+        }
+        var hist = sj.hist || [];
+        hist.forEach(function(it){ if (it.k==="ล"||it.k==="ลส"||it.k==="ลม") absAll.push({sj:sj.code,it:it}); });
+        if (hist.length){
+          var dt = el("details",{class:"hist"});
+          dt.appendChild(el("summary",{text:"ดูผลรายคาบทั้งหมด ("+hist.length+" คาบ)"}));
+          var ul2 = el("ul"); hist.forEach(function(it){ ul2.appendChild(itemRow(it,true)); }); dt.appendChild(ul2);
+          sec.appendChild(dt);
+        }
+        wrap.appendChild(sec);
       });
-      if (wrap.children.length) box.appendChild(wrap);
-      box.appendChild(el("a",{class:"btn",href:CHECK_URL,target:"_blank",rel:"noopener",text:"ดูรายละเอียดและรูปงานทั้งหมด"}));
+      box.appendChild(wrap);
+
+      var ab = el("div",{class:"abs"});
+      ab.appendChild(el("h4",{text:"วันที่ลา/ขาด ("+absAll.length+" คาบ)"}));
+      if (absAll.length){
+        var ul3 = el("ul");
+        absAll.forEach(function(x){ var li = itemRow(x.it,true); li.querySelector(".when").textContent = x.sj + " · " + x.it.label + " · คาบ " + x.it.p; ul3.appendChild(li); });
+        ab.appendChild(ul3);
+      } else ab.appendChild(el("p",{text:"ยังไม่มีวันที่ลา/ขาดที่ครูบันทึกไว้"}));
+      box.appendChild(ab);
       if (d.at) box.appendChild(el("p",{class:"note",text:"ตรวจเมื่อ " + d.at + " · ข้อมูลมาจากการเช็คของครูในแต่ละคาบ ถ้าไม่ตรงกับที่ส่งจริง แจ้งครูพร้อมวันที่และคาบ"}));
     } else {
-      box.appendChild(el("p",{text:"ใส่รหัสนักเรียนเพื่อดูงานค้างของตัวเองในหน้านี้ได้เลย"}));
+      box.appendChild(el("p",{text:"ใส่รหัสนักเรียนเพื่อดูงานค้าง รูปงาน และวันที่ลา/ขาดของตัวเองในหน้านี้ได้เลย"}));
       var f = el("form",{class:"sid-in",novalidate:""});
       var inp = el("input",{type:"text",inputmode:"numeric",maxlength:"10","aria-label":"รหัสนักเรียน",placeholder:"เช่น 12345",autocomplete:"off"});
       var go = el("button",{class:"btn",type:"submit",text:"ตรวจงานของฉัน"});
@@ -622,7 +725,6 @@ var TABS = [
           .catch(function(e){ go.disabled = false; go.textContent = "ตรวจงานของฉัน"; er.textContent = errText(e); });
       });
       box.appendChild(f); box.appendChild(er);
-      box.appendChild(el("a",{class:"btn quiet",href:CHECK_URL,target:"_blank",rel:"noopener",text:"หรือเปิดหน้าตรวจงานเดิม"}));
     }
     p.appendChild(box);
   }
