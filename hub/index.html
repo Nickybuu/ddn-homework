@@ -34,6 +34,7 @@
 .btn:active{transform:scale(.97)}
 .btn.quiet{background:var(--field);color:var(--ink)}
 .btn.quiet:hover{background:var(--band)}
+.btn:disabled{opacity:.7;cursor:progress}
 .btn[aria-disabled="true"]{background:var(--field);color:var(--soft);pointer-events:none}
 
 html{-webkit-text-size-adjust:100%}
@@ -88,7 +89,7 @@ a{color:inherit}
   .sid .msg{min-height:1.6em;color:#9c2c58;font-weight:500;font-size:var(--small)}
   .sid .msg a{color:var(--ink)}
   .sid .hint{color:var(--soft);font-size:var(--small)}
-  .sid .back-link{color:var(--ink);font-weight:500}
+  .sid .back-link{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0}
   .pick{padding:clamp(36px,6vw,72px) var(--margin) 0}
   .pick h2{font-size:var(--l)}
   .pick p{margin-top:6px;color:var(--soft);max-width:56ch}
@@ -116,7 +117,7 @@ a{color:inherit}
   <section class="hero">
     <div class="hero-text">
       <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
-      <p class="lede">คลิปสรุป โจทย์ให้ฝึกทำ ใบงาน และเช็คงานค้างส่ง รวมไว้ที่เดียว เลือกห้องของเราแล้วเริ่มได้เลย</p>
+      <p class="lede">คลิปสรุป โจทย์ให้ฝึกทำ ใบงาน งานค้างและวันลา รวมไว้ที่เดียว ใส่รหัสนักเรียนแล้วเข้าห้องของตัวเองได้เลย</p>
     </div>
     <div class="facts" id="facts"></div>
     <div class="go">
@@ -198,9 +199,9 @@ a{color:inherit}
   .chip{background:var(--field);border-radius:999px;padding:8px 20px;min-height:46px;font-weight:500;transition:background .15s}
   .chip:hover{background:var(--band)}
   .chip[aria-pressed="true"]{background:var(--band2);color:var(--ink);font-weight:700}
-  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px}
   .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:none;background:var(--surface);border-radius:999px;padding:10px 22px;min-height:48px;font-family:"Mali",sans-serif;font-weight:600;font-size:var(--body);transition:background .15s,transform .15s var(--rise)}
+  .tab{flex:none;background:var(--surface);border-radius:999px;padding:10px 20px;min-height:48px;font-family:"Mali",sans-serif;font-weight:600;font-size:var(--body);transition:background .15s,transform .15s var(--rise)}
   .tab:hover{background:var(--pinkfield)}
   .tab:active{transform:scale(.97)}
   .tab[aria-selected="true"]{background:var(--accent);color:var(--ink)}
@@ -342,8 +343,15 @@ var TABS = [
   var SID_KEY = "hub-sid";
   function loadSid(){ try{ return localStorage.getItem(SID_KEY) || ""; }catch(e){ return ""; } }
   function saveSid(v){ try{ if (v) localStorage.setItem(SID_KEY, v); else localStorage.removeItem(SID_KEY); }catch(e){} }
+  function post(fn, args){
+    /* Apps Script บางครั้งตอบช้า ตั้งเวลารอสูงสุด 25 วินาที ไม่ให้ปุ่มค้าง */
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = ctl ? setTimeout(function(){ ctl.abort(); }, 25000) : null;
+    return fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:fn, args:args }), signal: ctl ? ctl.signal : undefined })
+      .then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
+  }
   function lookup(code){
-    return fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:"lookup", args:[code] }) })
+    return post("lookup", [code])
       .then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
       .then(function(j){
         if (!j || !j.ok) throw new Error("api");
@@ -354,6 +362,7 @@ var TABS = [
   }
   function errText(e){
     if (e && e.msg) return e.msg;
+    if (e && e.name === "AbortError") return "ระบบตอบช้าเกินไป ลองกดอีกครั้ง";
     return "เชื่อมต่อระบบไม่ได้ ลองกดอีกครั้ง";
   }
   function roomOf(d){
@@ -434,6 +443,12 @@ var TABS = [
     }
     var sidIn = $("#sid"), sidMsg = $("#sid-msg"), sidGo = $("#sid-go");
     sidIn.value = loadSid();
+    if (loadSid()){
+      var clr = el("button",{type:"button",class:"back-link",text:"ไม่ใช่รหัสของฉัน ล้างออก"});
+      clr.addEventListener("click", function(){ saveSid(""); state.student = null; sidIn.value = ""; clr.remove(); sidIn.focus(); });
+      $("#resume").appendChild(document.createTextNode(" "));
+      $("#resume").appendChild(clr);
+    }
     $("#sid-form").addEventListener("submit", function(ev){
       ev.preventDefault();
       var v = sidIn.value.replace(/\s+/g,"");
@@ -446,7 +461,7 @@ var TABS = [
         state.student = d; saveSid(v);
         if (r){ showRoom(r.room.id, r.sub); return; }
         sidMsg.textContent = "";
-        sidMsg.appendChild(document.createTextNode("สวัสดี " + (d.who.nick||d.who.name) + " (ม." + d.who.cls + ") ห้องนี้ครูไม่ได้สอนวิชาในหน้านี้ "));
+        sidMsg.appendChild(document.createTextNode("สวัสดี " + (d.who.nick||d.who.name) + " (ม." + d.who.cls + ") ห้องนี้ไม่ได้อยู่ในหน้านี้ "));
         sidMsg.appendChild(el("a",{href:CHECK_URL,target:"_blank",rel:"noopener",text:"ดูงานค้างที่หน้าตรวจงาน"}));
       }).catch(function(e){
         sidGo.disabled = false; sidGo.textContent = "เข้าห้องของฉัน";
@@ -629,7 +644,7 @@ var TABS = [
     var code = loadSid();
     ids.forEach(function(id){
       var ph = el("div",{class:"ph",text:"กำลังโหลดรูป..."}); gal.appendChild(ph);
-      fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:"image", args:[code, id] }) })
+      post("image", [code, id])
         .then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
         .then(function(j){
           var u = j && j.ok ? j.v : null;
@@ -668,7 +683,7 @@ var TABS = [
 
   function drawCheck(p){
     var box = el("div",{class:"check"});
-    box.appendChild(el("h3",{text:"งานค้างส่งและวันที่ลา/ขาดของฉัน"}));
+    box.appendChild(el("h3",{text:"งานค้างและวันลา"}));
     var d = state.student;
     if (d){
       var n = owedCount(d);
@@ -707,6 +722,14 @@ var TABS = [
         ab.appendChild(ul3);
       } else ab.appendChild(el("p",{text:"ยังไม่มีวันที่ลา/ขาดที่ครูบันทึกไว้"}));
       box.appendChild(ab);
+      var rf = el("button",{class:"btn quiet",type:"button",text:"ตรวจใหม่อีกครั้ง"});
+      rf.addEventListener("click", function(){
+        rf.disabled = true; rf.textContent = "กำลังตรวจ...";
+        lookup(loadSid()).then(function(dd){ state.student = dd; drawWho(); drawPanel(); })
+          .catch(function(e){ rf.disabled = false; rf.textContent = "ตรวจใหม่อีกครั้ง"; alertLine.textContent = errText(e); });
+      });
+      var alertLine = el("p",{class:"err-line",role:"alert"});
+      box.appendChild(rf); box.appendChild(alertLine);
       if (d.at) box.appendChild(el("p",{class:"note",text:"ตรวจเมื่อ " + d.at + " · ข้อมูลมาจากการเช็คของครูในแต่ละคาบ ถ้าไม่ตรงกับที่ส่งจริง แจ้งครูพร้อมวันที่และคาบ"}));
     } else {
       box.appendChild(el("p",{text:"ใส่รหัสนักเรียนเพื่อดูงานค้าง รูปงาน และวันที่ลา/ขาดของตัวเองในหน้านี้ได้เลย"}));
