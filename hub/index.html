@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องเรียนคณิตศาสตร์ ครูนิก · โรงเรียนดัดดรุณี</title>
+<meta name="claude:search" content="หน้าเว็บห้องเรียนคณิตศาสตร์ออนไลน์ของครูนิก โรงเรียนดัดดรุณี นักเรียนเลือกห้องและวิชา แล้วดูคลิปสรุปความรู้ ฝึกทำโจทย์คละหลายแบบ ใบงาน สรุปความรู้ และตรวจงานค้างส่ง สีพาสเทลน้ำเงินชมพู ตัวอักษรใหญ่ อ่านง่ายบนมือถือ คล้ายหน้าแรกของระบบจัดการชั้นเรียน (LMS) แบบเบา">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#25407a;        /* ตัวอักษรน้ำเงินเข้ม อ่านชัดบนพื้นพาสเทล */
+  --ground:#f7f4fc;     /* ขาวอมม่วงอ่อน */
+  --surface:#ffffff;
+  --band:#cfe0fb;       /* พาสเทลน้ำเงิน: แถบบน ส่วนหัว ท้ายหน้า */
+  --band2:#b9d1f6;      /* น้ำเงินเข้มขึ้นหนึ่งขั้น ไว้กดและกล่องตัวเลข */
+  --field:#e3ecfb;
+  --soft:#304a84;
+  --accent:#f6b8d0;     /* พาสเทลชมพู: ปุ่มและแท็บที่เลือก ตัวอักษรบนปุ่มใช้สีหมึก */
+  --accent-press:#f09fc0;
+  --pinkfield:#fde3ee;
+  --margin:clamp(16px,4vw,48px);
+  --rise:cubic-bezier(.2,.7,.2,1);
+  --xl:96px; --l:42px; --lead:20px; --body:17px; --small:15px;
+}
+@media (max-width:900px){:root{--xl:56px}}
+@media (max-width:520px){:root{--xl:36px}}
+*{box-sizing:border-box}
+  .btn{display:inline-block;border-radius:999px;background:var(--accent);color:var(--ink);padding:12px 26px;min-height:48px;font-weight:700;text-decoration:none;
+  transition:background .15s,transform .15s var(--rise)}
+.btn:hover{background:var(--accent-press)}
+.btn:active{transform:scale(.97)}
+.btn.quiet{background:var(--field);color:var(--ink)}
+.btn.quiet:hover{background:var(--band)}
+.btn[aria-disabled="true"]{background:var(--field);color:var(--soft);pointer-events:none}
+
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"Sarabun",system-ui,sans-serif;font-size:17px;line-height:1.6}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.display{font-family:"Mali","Sarabun",sans-serif;line-height:1.15;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--band);color:var(--ink);padding:14px var(--margin);display:flex;align-items:center;gap:14px}
+.bar .mark{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
+.bar .where{margin-left:auto;font-size:var(--small);opacity:.85}
+</style>
+<div class="bar"><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span></div>
+
+<main id="app"></main>
+
+<style>
+.foot{background:var(--band);color:var(--ink);margin-top:96px;padding:56px var(--margin) 40px}
+.foot .big{font-size:var(--xl);line-height:1.3;letter-spacing:-.02em}
+.foot p{margin-top:18px;max-width:46ch;color:var(--ink)}
+.foot small{display:block;margin-top:28px;color:var(--soft);font-size:var(--small)}
+</style>
+<footer class="foot">
+  <div class="big display">ครูนิก</div>
+  <p>ครูธนา หมื่นจำนงค์ ครูคณิตศาสตร์ โรงเรียนดัดดรุณี จังหวัดฉะเชิงเทรา คลิปสรุปความรู้ทั้งหมดอยู่ในช่อง YouTube ของครู</p>
+  <small>ฉบับร่าง รอครูตรวจก่อนเปิดให้นักเรียนใช้</small>
+</footer>
+
+<template id="tpl-home">
+  <style>
+  .hero{background:var(--band);color:var(--ink);padding:clamp(36px,7vw,88px) var(--margin) clamp(40px,7vw,80px);display:grid;gap:36px 56px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"text facts" "go facts";align-items:end}
+  .hero-text{grid-area:text}
+  .facts{grid-area:facts}
+  .hero .go{grid-area:go}
+  .hero h1{font-size:var(--xl);letter-spacing:-.01em;animation:rise .6s var(--rise) both}
+  .hero .lede{margin-top:20px;font-size:var(--lead);max-width:34ch;color:var(--ink);animation:rise .6s var(--rise) .1s both}
+  .hero .go{margin-top:0;animation:rise .6s var(--rise) .2s both}
+  .sid{display:grid;gap:10px;max-width:460px}
+  .sid label{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
+  .sid .row{display:flex;gap:10px;flex-wrap:wrap}
+  .sid input{flex:1 1 180px;min-width:0;min-height:56px;border:0;border-radius:0;background:#fff;color:var(--ink);padding:0 18px;font:inherit;font-size:var(--lead);letter-spacing:.04em;transition:background .15s}
+  .sid input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .sid button.btn{border:0;font:inherit;font-weight:700;font-size:var(--body);cursor:pointer;min-height:56px}
+  .sid button.btn:disabled{opacity:.7;cursor:progress}
+  .sid .msg{min-height:1.6em;color:#9c2c58;font-weight:500;font-size:var(--small)}
+  .sid .msg a{color:var(--ink)}
+  .sid .hint{color:var(--soft);font-size:var(--small)}
+  .sid .back-link{color:var(--ink);font-weight:500}
+  .pick{padding:clamp(36px,6vw,72px) var(--margin) 0}
+  .pick h2{font-size:var(--l)}
+  .pick p{margin-top:6px;color:var(--soft);max-width:56ch}
+  .levels{padding-top:clamp(24px,4vw,40px)}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .fact{background:var(--band2);padding:18px 16px;animation:rise .6s var(--rise) both;animation-delay:calc(.15s + var(--i,0)*90ms)}
+  .fact b{display:block;font-family:"Mali",sans-serif;font-size:var(--l);line-height:1}
+  .fact span{display:block;margin-top:6px;font-size:var(--small);color:var(--ink)}
+  .fact:nth-child(2){background:var(--accent)}
+  .levels{padding:clamp(36px,6vw,72px) var(--margin) 0;display:grid;gap:clamp(32px,5vw,56px)}
+  .level{display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:16px 32px;align-items:start}
+  .level h2{font-size:var(--l);animation:rise .5s var(--rise) both}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .room{display:block;text-align:left;background:var(--surface);padding:18px 18px 16px;min-height:112px;
+    animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*70ms);transition:background .15s,color .15s,transform .15s var(--rise)}
+  .room:hover{background:var(--pinkfield);transform:translateY(-3px)}
+  .room:active{transform:scale(.98)}
+  .room b{display:block;font-family:"Mali",sans-serif;font-size:var(--l);line-height:1.05}
+  .room span{display:block;margin-top:8px;font-size:var(--small);color:var(--soft)}
+  .room:hover span{color:var(--ink)}
+  .multi{margin:40px var(--margin) 0;background:var(--field);padding:20px 24px}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"text" "facts" "go"}.level{grid-template-columns:1fr}}
+  </style>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
+      <p class="lede">คลิปสรุป โจทย์ให้ฝึกทำ ใบงาน และเช็คงานค้างส่ง รวมไว้ที่เดียว เลือกห้องของเราแล้วเริ่มได้เลย</p>
+    </div>
+    <div class="facts" id="facts"></div>
+    <div class="go">
+      <form class="sid" id="sid-form" novalidate>
+        <label for="sid">รหัสนักเรียน</label>
+        <div class="row">
+          <input id="sid" type="text" inputmode="numeric" maxlength="10" autocomplete="off" enterkeyhint="go" placeholder="เช่น 12345" aria-describedby="sid-msg">
+          <button class="btn" id="sid-go" type="submit">เข้าห้องของฉัน</button>
+        </div>
+        <p class="msg" id="sid-msg" role="alert"></p>
+        <p class="hint" id="resume"></p>
+      </form>
+    </div>
+  </section>
+  <section class="pick"><h2>เลือกห้องเอง</h2><p>ยังไม่มีรหัสนักเรียน? เข้าดูคลิปและแบบฝึกได้เลย แต่จะไม่เห็นงานค้างของตัวเอง</p></section>
+  <section class="levels" id="levels" aria-label="เลือกห้องเรียน"></section>
+  <p class="multi">เรียนกับครูนิกหลายวิชา? พอเข้าห้องแล้ว จะมีปุ่มเลือกวิชาอยู่ด้านบน</p>
+</template>
+
+<template id="tpl-room">
+  <style>
+  .head{background:var(--band);color:var(--ink);padding:20px var(--margin) clamp(28px,5vw,56px)}
+  .back{background:var(--band2);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;transition:background .15s}
+  .back:hover{background:var(--accent)}
+  .head h1{margin-top:clamp(20px,4vw,44px);font-size:clamp(64px,15vw,120px);line-height:.95;letter-spacing:-.02em}
+  .head p{margin-top:12px;font-size:var(--lead);color:var(--ink)}
+  .head .who{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:20px;background:var(--pinkfield);padding:12px 16px;animation:rise .45s var(--rise) both}
+  .head .who[hidden]{display:none}
+  .head .who span{font-size:var(--body)}
+  .who .tag{background:var(--accent);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:var(--small)}
+  .who .tag.ok{background:#c4ecd6}
+  .who button{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;font-size:var(--small)}
+  .who button.go-check{font-weight:700}
+  .owe{display:grid;gap:12px;margin:20px 0}
+  .owe-s{background:var(--field);padding:16px 20px}
+  .owe-s h4{font-family:"Mali",sans-serif;font-size:var(--lead)}
+  .owe-s ul{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+  .owe-s li{background:var(--surface);padding:10px 14px}
+  .owe-s li small{display:block;color:var(--soft);font-size:var(--small)}
+  .sid-in{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .sid-in input{flex:1 1 180px;min-height:52px;border:0;background:var(--field);padding:0 16px;font:inherit;font-size:var(--lead)}
+  .sid-in input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .sid-in button.btn{border:0;font:inherit;font-weight:700;cursor:pointer}
+  .err-line{color:#9c2c58;min-height:1.6em}
+  .nav{padding:20px var(--margin) 0;display:grid;gap:14px}
+  .subjects{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--field);border-radius:999px;padding:8px 20px;min-height:46px;font-weight:500;transition:background .15s}
+  .chip:hover{background:var(--band)}
+  .chip[aria-pressed="true"]{background:var(--band2);color:var(--ink);font-weight:700}
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:none;background:var(--surface);border-radius:999px;padding:10px 22px;min-height:48px;font-family:"Mali",sans-serif;font-weight:600;font-size:var(--body);transition:background .15s,transform .15s var(--rise)}
+  .tab:hover{background:var(--pinkfield)}
+  .tab:active{transform:scale(.97)}
+  .tab[aria-selected="true"]{background:var(--accent);color:var(--ink)}
+  .panel{padding:clamp(24px,4vw,44px) var(--margin) 0}
+  .panel>*{animation:rise .45s var(--rise) both}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  .grp{margin:0 0 8px;font-size:var(--l)}
+  .grp-note{max-width:62ch;color:var(--soft);margin-bottom:20px}
+  .grp-wrap+.grp-wrap{margin-top:clamp(36px,6vw,64px)}
+  .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 16px}
+  .clip{background:var(--surface);animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*60ms)}
+  .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:var(--band);overflow:hidden;text-align:left}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s var(--rise)}
+  .thumb:hover img{transform:scale(1.04)}
+  .thumb .n{position:absolute;left:14px;top:8px;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--l);color:var(--ink);line-height:1}
+  .thumb .n.dim{color:#6f88bd}
+  .play{position:absolute;right:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;transition:transform .15s var(--rise)}
+  .thumb:hover .play{transform:scale(1.1)}
+  .play::before{content:"";margin-left:5px;border-left:18px solid var(--ink);border-top:11px solid transparent;border-bottom:11px solid transparent}
+  .clip-body{padding:14px 16px 16px}
+  .clip-body h3{font-size:var(--lead);line-height:1.3}
+  .clip-body p{margin-top:4px;color:var(--soft);font-size:var(--small)}
+  .frame{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .yt{display:inline-block;margin-top:8px;font-size:var(--small);color:var(--ink)}
+
+  .tasks{display:grid;gap:12px}
+  .task{background:var(--surface);padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;
+    animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*70ms)}
+  .task h3{font-size:var(--lead)}
+  .task p{grid-column:1;color:var(--soft)}
+  .task .btn{grid-column:2;grid-row:1/3}
+  .how{background:var(--field);padding:20px 22px;margin-bottom:20px}
+  .how b{font-family:"Mali",sans-serif;font-size:var(--lead);display:block;margin-bottom:6px}
+  @media (max-width:560px){.task{grid-template-columns:1fr}.task .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+
+  .empty{background:var(--field);padding:clamp(28px,5vw,52px) clamp(20px,4vw,40px)}
+  .empty h3{font-size:var(--l)}
+  .empty p{margin-top:8px;color:var(--soft);max-width:52ch}
+  .res{display:grid;gap:12px}
+  .res a{display:block;background:var(--surface);padding:18px 22px;text-decoration:none;font-weight:500;font-size:var(--lead);transition:background .15s,color .15s}
+  .res a:hover{background:var(--pinkfield)}
+  .check{background:var(--surface);padding:clamp(24px,4vw,40px)}
+  .check h3{font-size:var(--l)}
+  .check ol{margin:16px 0 24px;padding-left:1.3em;max-width:52ch}
+  .check li+li{margin-top:6px}
+  .check .note{margin-top:20px;color:var(--soft);font-size:var(--small);max-width:60ch}
+  </style>
+  <section class="head">
+    <button class="back" id="btn-home" type="button">← เลือกห้องอื่น</button>
+    <h1 id="room-title"></h1>
+    <p id="room-sub"></p>
+    <p class="who" id="who" hidden></p>
+  </section>
+  <div class="nav">
+    <div class="subjects" id="subjects" role="group" aria-label="เลือกวิชา"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="หมวดในห้องเรียน"></div>
+  </div>
+  <section class="panel" id="panel" role="tabpanel" tabindex="-1"></section>
+</template>
+
+<script>
+/* ============================================================
+   ข้อมูลทั้งหมดอยู่ตรงนี้ — ครูแก้ที่นี่ที่เดียว หน้าเว็บจะปรับตามเอง
+   ============================================================ */
+var API_URL = "https://script.google.com/macros/s/AKfycbywFJRl1KwVs26qY_opmhuln7UxmzvE5Wv4Mb3tPonPGI7A_yOgHnN-8-dvkmsHAMvK4w/exec";   // ลิงก์เดียวกับหน้าตรวจงานค้างส่ง
+var CHECK_URL = "https://nickybuu.github.io/ddn-homework/";   // หน้าตรวจงานค้างส่งเดิมของครู
+
+var SUBJECTS = {
+  math1: { code:"ค21102", name:"คณิตศาสตร์ ม.1",            short:"คณิตศาสตร์" },
+  ijso:  { code:"ว21282", name:"IJSO เตรียมความพร้อม ม.1",   short:"IJSO" },
+  math3: { code:"ค23102", name:"คณิตศาสตร์ ม.3",            short:"คณิตศาสตร์" },
+  math5: { code:"ค32102", name:"คณิตศาสตร์ ม.5",            short:"คณิตศาสตร์" }
+};
+
+var ROOMS = [
+  { id:"m1-3",  label:"ม.1/3",  level:"ม.1", full:"มัธยมศึกษาปีที่ 1", subjects:["math1","ijso"] },
+  { id:"m1-4",  label:"ม.1/4",  level:"ม.1", full:"มัธยมศึกษาปีที่ 1", subjects:["ijso"] },
+  { id:"m3-6",  label:"ม.3/6",  level:"ม.3", full:"มัธยมศึกษาปีที่ 3", subjects:["math3"] },
+  { id:"m3-11", label:"ม.3/11", level:"ม.3", full:"มัธยมศึกษาปีที่ 3", subjects:["math3"] },
+  { id:"m5-3",  label:"ม.5/3",  level:"ม.5", full:"มัธยมศึกษาปีที่ 5", subjects:["math5"] },
+  { id:"m5-8",  label:"ม.5/8",  level:"ม.5", full:"มัธยมศึกษาปีที่ 5", subjects:["math5"] },
+  { id:"m5-11", label:"ม.5/11", level:"ม.5", full:"มัธยมศึกษาปีที่ 5", subjects:["math5"] }
+];
+
+/* clips: คลิปจากช่อง YouTube ครูธนา หมื่นจำนงค์ (@KruNicky) — id คือรหัสหลัง v= ในลิงก์
+   practice: เว็บแบบฝึกหัดคละโจทย์ — ใส่ url เมื่อวางไฟล์บนเว็บแล้ว (ยังไม่ใส่ = ขึ้น "กำลังนำขึ้นเว็บ")
+   worksheets / summaries: { title:"...", url:"https://..." } */
+var CONTENT = {
+  math3: {
+    clips: [
+      { group:"คลิปประจำบท", note:"คณิตศาสตร์พื้นฐาน ม.3 ดูก่อนหรือหลังเรียนในห้องก็ได้", items:[
+        { id:"3c-XOM9_2Po", title:"สมการกำลังสองตัวแปรเดียว" },
+        { id:"CpffV6T9SJ8", title:"อัตราส่วนตรีโกณมิติ", dur:"36:07" },
+        { id:"7Or5AjADakk", title:"พีระมิด กรวย และทรงกลม", dur:"27:43" },
+        { id:"aLOx6eHQrNk", title:"สถิติ (3)" }
+      ]},
+      { group:"เสริมความรู้", note:"คณิตศาสตร์เพิ่มเติม ม.3 ไม่ได้อยู่ในเนื้อหาสอบ แต่ช่วยให้เข้าใจกว้างขึ้น", items:[
+        { id:"eU7p8z4a6V0", title:"การหาค่าของรากที่สอง", dur:"20:10" },
+        { id:"e8hn_TAwwJI", title:"เลขยกกำลัง" },
+        { id:"oDzxP7_lsX8", title:"เศษส่วนพหุนาม" },
+        { id:"bWXAyc_x6tw", title:"พาราโบลา", dur:"37:46" }
+      ]}
+    ],
+    practice: [
+      { title:"สมการกำลังสองตัวแปรเดียว", desc:"แยกตัวประกอบ สูตร และโจทย์ปัญหา", url:"" },
+      { title:"ระบบสมการเชิงเส้นสองตัวแปร", desc:"ลักษณะของระบบสมการ การแก้ระบบสมการ และโจทย์ปัญหา", url:"" },
+      { title:"สถิติ", desc:"มัธยฐาน พิสัย ควอร์ไทล์ และแผนภาพกล่อง", url:"" }
+    ],
+    worksheets: [],
+    summaries:  []
+  },
+  math1: { clips:[], practice:[
+      { title:"สมการเชิงเส้นตัวแปรเดียว", desc:"รู้จักสมการ แก้สมการ เศษส่วนและทศนิยม และโจทย์ปัญหา", url:"" }
+    ], worksheets:[], summaries:[] },
+  ijso:  { clips:[], practice:[], worksheets:[], summaries:[] },
+  math5: { clips:[], practice:[
+      { title:"ลำดับ", desc:"ความหมายของลำดับ หาพจน์ หาพจน์ถัดไป และหาพจน์ทั่วไป", url:"" }
+    ], worksheets:[], summaries:[] }
+};
+
+var TABS = [
+  { id:"clips",    label:"คลิป" },
+  { id:"practice", label:"ฝึกโจทย์" },
+  { id:"sheets",   label:"ใบงาน" },
+  { id:"sum",      label:"สรุป" },
+  { id:"check",    label:"ตรวจงาน" }
+];
+
+/* ============================================================
+   โค้ดหน้าเว็บ
+   ============================================================ */
+(function(){
+  var app = document.getElementById("app");
+  var state = { room:null, subject:null, tab:"clips", student:null };
+
+  /* ---------- นักเรียน: รหัส → ห้อง (ใช้ API เดียวกับหน้าตรวจงานค้างส่ง) ---------- */
+  var SID_KEY = "hub-sid";
+  function loadSid(){ try{ return localStorage.getItem(SID_KEY) || ""; }catch(e){ return ""; } }
+  function saveSid(v){ try{ if (v) localStorage.setItem(SID_KEY, v); else localStorage.removeItem(SID_KEY); }catch(e){} }
+  function lookup(code){
+    return fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:"lookup", args:[code] }) })
+      .then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function(j){
+        if (!j || !j.ok) throw new Error("api");
+        var d = j.v;
+        if (!d || !d.ok) { var e = new Error("nf"); e.msg = (d && d.msg) || "ไม่พบรหัสนี้ ลองตรวจเลขอีกครั้ง"; throw e; }
+        return d;
+      });
+  }
+  function errText(e){
+    if (e && e.msg) return e.msg;
+    return "เชื่อมต่อระบบไม่ได้ ลองกดอีกครั้ง";
+  }
+  function roomOf(d){
+    var c = String(d && d.who && d.who.cls || "").replace(/[^0-9\/]/g,"");
+    var m = c.match(/^(\d+)\/(\d+)$/);
+    if (!m) return null;
+    var r = roomById("m"+m[1]+"-"+m[2]);
+    if (!r) return null;
+    var sub = null;
+    (d.subjects||[]).forEach(function(sj){
+      r.subjects.forEach(function(k){ if (!sub && SUBJECTS[k].code === sj.code) sub = k; });
+    });
+    return { room:r, sub:sub };
+  }
+  function owedCount(d){ return d ? (d.owedTotal||0) : 0; }
+  function drawWho(){
+    var w = $("#who"); if (!w) return;
+    var d = state.student;
+    w.textContent = "";
+    if (!d){ w.hidden = true; return; }
+    w.hidden = false;
+    var name = (d.who.nick || d.who.name);
+    w.appendChild(el("span",{text:"สวัสดี " + name}));
+    var n = owedCount(d);
+    w.appendChild(el("span",{class:"tag"+(n?"":" ok"),text: n ? "ค้าง "+n+" งาน" : "ไม่มีงานค้าง"}));
+    var g = el("button",{type:"button",class:"go-check",text:"ดูรายละเอียด"});
+    g.addEventListener("click", function(){ state.tab="check"; drawTabs(); drawPanel(); $("#panel").scrollIntoView({behavior:"smooth"}); });
+    w.appendChild(g);
+    var o = el("button",{type:"button",text:"ไม่ใช่ฉัน"});
+    o.addEventListener("click", function(){ state.student=null; saveSid(""); drawWho(); if (state.tab==="check") drawPanel(); });
+    w.appendChild(o);
+  }
+
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function el(tag, attrs, kids){
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs){
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "class") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids||[]).forEach(function(c){ n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function roomById(id){ for (var i=0;i<ROOMS.length;i++) if (ROOMS[i].id===id) return ROOMS[i]; return null; }
+  function setHash(h){ try { history.replaceState(null,"", h ? "#"+h : location.pathname+location.search); } catch(e){ location.hash = h; } }
+  function saveLast(v){ try{ localStorage.setItem("hub-last", v); }catch(e){} }
+  function loadLast(){ try{ return localStorage.getItem("hub-last"); }catch(e){ return null; } }
+  function hashFor(room, sub){ return room.id + (room.subjects.length>1 ? "-" + sub : ""); }
+  function mount(tplId){
+    app.textContent = "";
+    app.appendChild(document.getElementById(tplId).content.cloneNode(true));
+  }
+
+  /* ---------- หน้าแรก ---------- */
+  function showHome(){
+    state.room = null;
+    setHash("");
+    mount("tpl-home");
+
+    /* ตัวเลขทั้งหมดนับจากข้อมูลจริงด้านบน ไม่พิมพ์เอง */
+    var nSubjects = {}; ROOMS.forEach(function(r){ r.subjects.forEach(function(s){ nSubjects[s]=1; }); });
+    var nClips = 0;
+    Object.keys(CONTENT).forEach(function(k){ (CONTENT[k].clips||[]).forEach(function(g){ nClips += g.items.length; }); });
+    var facts = $("#facts");
+    [[ROOMS.length,"ห้องเรียน"],[Object.keys(nSubjects).length,"รายวิชา"],[nClips,"คลิปสรุป"]].forEach(function(f){
+      facts.appendChild(el("div",{class:"fact",style:"--i:"+facts.children.length},[ el("b",{text:String(f[0])}), el("span",{text:f[1]}) ]));
+    });
+
+    var last = loadLast();
+    if (last){
+      var m = last.match(/^(m\d+-\d+)(?:-(\w+))?$/);
+      var lr = m && roomById(m[1]);
+      if (lr){
+        $("#resume").appendChild(document.createTextNode("ใช้ครั้งก่อน: "));
+        $("#resume").appendChild(el("a",{class:"back-link",href:"#"+last,text:"กลับเข้า "+lr.label}));
+      }
+    }
+    var sidIn = $("#sid"), sidMsg = $("#sid-msg"), sidGo = $("#sid-go");
+    sidIn.value = loadSid();
+    $("#sid-form").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var v = sidIn.value.replace(/\s+/g,"");
+      sidMsg.textContent = "";
+      if (!v){ sidMsg.textContent = "พิมพ์รหัสนักเรียนก่อน"; sidIn.focus(); return; }
+      sidGo.disabled = true; sidGo.textContent = "กำลังหาห้อง...";
+      lookup(v).then(function(d){
+        sidGo.disabled = false; sidGo.textContent = "เข้าห้องของฉัน";
+        var r = roomOf(d);
+        state.student = d; saveSid(v);
+        if (r){ showRoom(r.room.id, r.sub); return; }
+        sidMsg.textContent = "";
+        sidMsg.appendChild(document.createTextNode("สวัสดี " + (d.who.nick||d.who.name) + " (ม." + d.who.cls + ") ห้องนี้ครูไม่ได้สอนวิชาในหน้านี้ "));
+        sidMsg.appendChild(el("a",{href:CHECK_URL,target:"_blank",rel:"noopener",text:"ดูงานค้างที่หน้าตรวจงาน"}));
+      }).catch(function(e){
+        sidGo.disabled = false; sidGo.textContent = "เข้าห้องของฉัน";
+        sidMsg.textContent = errText(e);
+      });
+    });
+
+    var box = $("#levels"), levels = [], idx = 0;
+    ROOMS.forEach(function(r){ if (levels.indexOf(r.level) < 0) levels.push(r.level); });
+    levels.forEach(function(lv){
+      var rs = ROOMS.filter(function(r){ return r.level===lv; });
+      var grid = el("div",{class:"rooms"});
+      rs.forEach(function(r){
+        var names = r.subjects.map(function(s){ return SUBJECTS[s].short + " " + SUBJECTS[s].code; }).join(" · ");
+        var b = el("button",{class:"room","data-room":r.id,type:"button",style:"--i:"+(idx++)},[
+          el("b",{text:r.label}), el("span",{text:names}) ]);
+        b.addEventListener("click", function(){ showRoom(r.id); });
+        grid.appendChild(b);
+      });
+      var h = el("h2",{text:lv,"aria-label":rs[0].full});
+      box.appendChild(el("div",{class:"level"},[ h, grid ]));
+    });
+    window.scrollTo(0,0);
+  }
+
+  /* ---------- หน้าห้อง ---------- */
+  function showRoom(roomId, subjectKey, tabId){
+    var room = roomById(roomId);
+    if (!room){ showHome(); return; }
+    state.room = room;
+    state.subject = (subjectKey && room.subjects.indexOf(subjectKey) >= 0) ? subjectKey : room.subjects[0];
+    state.tab = tabId || "clips";
+    saveLast(hashFor(room, state.subject));
+    setHash(hashFor(room, state.subject));
+
+    mount("tpl-room");
+    $("#btn-home").addEventListener("click", showHome);
+    $("#room-title").textContent = room.label;
+    drawSubjects(); drawTabs(); drawPanel(); drawWho();
+    if (!state.student && loadSid()){
+      var want = loadSid();
+      lookup(want).then(function(d){ if (loadSid()===want){ state.student = d; drawWho(); if (state.tab==="check") drawPanel(); } }).catch(function(){});
+    }
+    window.scrollTo(0,0);
+  }
+
+  function drawSubjects(){
+    var box = $("#subjects"), room = state.room, s = SUBJECTS[state.subject];
+    $("#room-sub").textContent = s.code + " " + s.name;
+    box.textContent = "";
+    if (room.subjects.length < 2){ box.style.display = "none"; return; }
+    room.subjects.forEach(function(key){
+      var c = el("button",{class:"chip",type:"button","aria-pressed": key===state.subject ? "true":"false",
+        text: SUBJECTS[key].code + " " + SUBJECTS[key].short});
+      c.addEventListener("click", function(){ showRoom(room.id, key, state.tab); });
+      box.appendChild(c);
+    });
+  }
+
+  function drawTabs(){
+    var box = $("#tabs");
+    box.textContent = "";
+    TABS.forEach(function(t, i){
+      var b = el("button",{class:"tab",type:"button",role:"tab",id:"tab-"+t.id,
+        "aria-selected": t.id===state.tab ? "true":"false", tabindex: t.id===state.tab ? "0":"-1", text:t.label});
+      b.addEventListener("click", function(){ state.tab = t.id; drawTabs(); drawPanel(); });
+      b.addEventListener("keydown", function(e){
+        var d = e.key==="ArrowRight" ? 1 : e.key==="ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        var n = TABS[(i + d + TABS.length) % TABS.length];
+        state.tab = n.id; drawTabs(); drawPanel(); $("#tab-"+n.id).focus();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function empty(title, text){
+    return el("div",{class:"empty"},[ el("h3",{text:title}), el("p",{text:text}) ]);
+  }
+
+  function drawPanel(){
+    var p = $("#panel"), c = CONTENT[state.subject] || {};
+    p.textContent = "";
+    p.setAttribute("aria-labelledby","tab-"+state.tab);
+    if (state.tab === "clips") drawClips(p, c);
+    else if (state.tab === "practice") drawPractice(p, c);
+    else if (state.tab === "sheets") drawLinks(p, c.worksheets, "ใบงาน");
+    else if (state.tab === "sum") drawLinks(p, c.summaries, "สรุปความรู้");
+    else drawCheck(p);
+  }
+
+  /* ---------- คลิป ---------- */
+  function drawClips(p, c){
+    if (!c.clips || !c.clips.length){
+      p.appendChild(empty("ยังไม่มีคลิปของวิชานี้","ครูนิกกำลังเตรียมคลิปอยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      return;
+    }
+    c.clips.forEach(function(g){
+      var wrap = el("div",{class:"grp-wrap"});
+      wrap.appendChild(el("h2",{class:"grp",text:g.group}));
+      if (g.note) wrap.appendChild(el("p",{class:"grp-note",text:g.note}));
+      var list = el("div",{class:"clips"});
+      g.items.forEach(function(it, i){ list.appendChild(clipCard(it, i+1)); });
+      wrap.appendChild(list);
+      p.appendChild(wrap);
+    });
+  }
+
+  function clipCard(it, n){
+    var card = el("article",{class:"clip",style:"--i:"+(n-1)});
+    var thumb = el("button",{class:"thumb",type:"button","aria-label":"เล่นคลิป "+it.title});
+    var img = el("img",{src:"https://i.ytimg.com/vi/"+it.id+"/hqdefault.jpg",alt:"",loading:"lazy"});
+    var num = el("span",{class:"n",text:String(n)});
+    img.addEventListener("error", function(){ img.remove(); num.classList.add("dim"); });
+    thumb.appendChild(img); thumb.appendChild(num); thumb.appendChild(el("span",{class:"play","aria-hidden":"true"}));
+    card.appendChild(thumb);
+
+    var body = el("div",{class:"clip-body"},[ el("h3",{text:it.title}) ]);
+    if (it.dur) body.appendChild(el("p",{text:"ความยาว "+it.dur+" นาที"}));
+    body.appendChild(el("a",{class:"yt",href:"https://www.youtube.com/watch?v="+it.id,target:"_blank",rel:"noopener",text:"ดูใน YouTube"}));
+    card.appendChild(body);
+
+    thumb.addEventListener("click", function(){
+      /* เล่นทีละคลิป: คืนคลิปอื่นกลับเป็นภาพปก */
+      document.querySelectorAll(".clip .frame").forEach(function(f){ f.parentNode.replaceChild(f._thumb, f); });
+      var frame = el("div",{class:"frame"});
+      frame._thumb = thumb;
+      frame.appendChild(el("iframe",{src:"https://www.youtube-nocookie.com/embed/"+it.id+"?rel=0&autoplay=1",title:it.title,
+        allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowfullscreen:"",
+        referrerpolicy:"strict-origin-when-cross-origin"}));
+      thumb.parentNode.replaceChild(frame, thumb);
+    });
+    return card;
+  }
+
+  /* ---------- ฝึกโจทย์ ---------- */
+  function drawPractice(p, c){
+    if (!c.practice || !c.practice.length){
+      p.appendChild(empty("ยังไม่มีแบบฝึกหัดของวิชานี้","ครูนิกกำลังเตรียมโจทย์อยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      return;
+    }
+    p.appendChild(el("div",{class:"how"},[
+      el("b",{text:"ทำได้ไม่จำกัดข้อ"}),
+      document.createTextNode("โจทย์สุ่มใหม่ทุกครั้งและคละหลายแบบ แตะตัวเลือกแล้วเห็นเฉลยทันที ถ้าตอบผิดจะบอกว่าตัวเลือกที่เลือกผิดเพราะอะไร")
+    ]));
+    var list = el("div",{class:"tasks"});
+    c.practice.forEach(function(t, i){
+      var row = el("div",{class:"task",style:"--i:"+i},[ el("h3",{text:t.title}), el("p",{text:t.desc}) ]);
+      if (t.url) row.appendChild(el("a",{class:"btn",href:t.url,target:"_blank",rel:"noopener",text:"เริ่มฝึก"}));
+      else row.appendChild(el("span",{class:"btn","aria-disabled":"true",text:"กำลังนำขึ้นเว็บ"}));
+      list.appendChild(row);
+    });
+    p.appendChild(list);
+  }
+
+  /* ---------- ใบงาน / สรุปความรู้ ---------- */
+  function drawLinks(p, items, name){
+    if (!items || !items.length){
+      p.appendChild(empty("ยังไม่มี"+name+"ของวิชานี้", name+"ของวิชานี้กำลังจัดทำ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      return;
+    }
+    var box = el("div",{class:"res"});
+    items.forEach(function(it){ box.appendChild(el("a",{href:it.url,target:"_blank",rel:"noopener",text:it.title})); });
+    p.appendChild(box);
+  }
+
+  /* ---------- ตรวจงานค้างส่ง ---------- */
+  function drawCheck(p){
+    var box = el("div",{class:"check"});
+    box.appendChild(el("h3",{text:"งานค้างส่งของฉัน"}));
+    var d = state.student;
+    if (d){
+      var n = owedCount(d);
+      box.appendChild(el("p",{text: n ? "ตอนนี้ยังค้างอยู่ " + n + " งาน รีบส่งให้ครบนะ" : "ไม่มีงานค้าง เยี่ยมมาก"}));
+      var wrap = el("div",{class:"owe"});
+      (d.subjects||[]).forEach(function(sj){
+        if (!sj.owed || !sj.owed.length) return;
+        var sec = el("div",{class:"owe-s"},[ el("h4",{text:sj.code + " · ค้าง " + sj.owed.length + " งาน"}) ]);
+        var ul = el("ul");
+        sj.owed.forEach(function(it){
+          var li = el("li",{text:it.label + " · คาบ " + it.p});
+          var what = [it.work, it.room ? "ห้อง "+it.room : ""].filter(Boolean).join(" · ");
+          if (what) li.appendChild(el("small",{text:what}));
+          ul.appendChild(li);
+        });
+        sec.appendChild(ul); wrap.appendChild(sec);
+      });
+      if (wrap.children.length) box.appendChild(wrap);
+      box.appendChild(el("a",{class:"btn",href:CHECK_URL,target:"_blank",rel:"noopener",text:"ดูรายละเอียดและรูปงานทั้งหมด"}));
+      if (d.at) box.appendChild(el("p",{class:"note",text:"ตรวจเมื่อ " + d.at + " · ข้อมูลมาจากการเช็คของครูในแต่ละคาบ ถ้าไม่ตรงกับที่ส่งจริง แจ้งครูพร้อมวันที่และคาบ"}));
+    } else {
+      box.appendChild(el("p",{text:"ใส่รหัสนักเรียนเพื่อดูงานค้างของตัวเองในหน้านี้ได้เลย"}));
+      var f = el("form",{class:"sid-in",novalidate:""});
+      var inp = el("input",{type:"text",inputmode:"numeric",maxlength:"10","aria-label":"รหัสนักเรียน",placeholder:"เช่น 12345",autocomplete:"off"});
+      var go = el("button",{class:"btn",type:"submit",text:"ตรวจงานของฉัน"});
+      var er = el("p",{class:"err-line",role:"alert"});
+      inp.value = loadSid();
+      f.appendChild(inp); f.appendChild(go);
+      f.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var v = inp.value.replace(/\s+/g,""); er.textContent = "";
+        if (!v){ er.textContent = "พิมพ์รหัสนักเรียนก่อน"; return; }
+        go.disabled = true; go.textContent = "กำลังตรวจ...";
+        lookup(v).then(function(dd){ state.student = dd; saveSid(v); drawWho(); drawPanel(); })
+          .catch(function(e){ go.disabled = false; go.textContent = "ตรวจงานของฉัน"; er.textContent = errText(e); });
+      });
+      box.appendChild(f); box.appendChild(er);
+      box.appendChild(el("a",{class:"btn quiet",href:CHECK_URL,target:"_blank",rel:"noopener",text:"หรือเปิดหน้าตรวจงานเดิม"}));
+    }
+    p.appendChild(box);
+  }
+
+  /* ---------- เส้นทาง (hash) เช่น #m3-6 หรือ #m1-3-ijso ---------- */
+  function route(){
+    var h = (location.hash || "").replace(/^#/, "");
+    if (!h){ showHome(); return; }
+    var m = h.match(/^(m\d+-\d+)(?:-(\w+))?$/);
+    if (!m || !roomById(m[1])){ showHome(); return; }
+    var sub = m[2];
+    showRoom(m[1], sub && SUBJECTS[sub] ? sub : null);
+  }
+  window.addEventListener("hashchange", function(){
+    var h = (location.hash || "").replace(/^#/, "");
+    var cur = state.room ? hashFor(state.room, state.subject) : "";
+    if (h !== cur) route();
+  });
+  route();
+})();
+</script>
+</body>
+</html>
