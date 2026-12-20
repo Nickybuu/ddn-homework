@@ -42,6 +42,7 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:"Sarabun",sy
 h1,h2,h3,p{margin:0}
 h1,h2,h3,.display{font-family:"Mali","Sarabun",sans-serif;line-height:1.15;font-weight:700}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button.btn{font-weight:700}
 a{color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -51,10 +52,14 @@ a{color:inherit}
 
 <style>
 .bar{background:var(--band);color:var(--ink);padding:14px var(--margin);display:flex;align-items:center;gap:14px}
+.bar .logos{display:flex;gap:8px;flex:none}
+.bar .logos img{width:44px;height:44px;object-fit:contain;display:block}
+.bar .logos img+img{border-radius:50%;transform:scale(1.06)}
+@media (max-width:520px){.bar .logos img{width:36px;height:36px}.bar .where{display:none}}
 .bar .mark{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
 .bar .where{margin-left:auto;font-size:var(--small);opacity:.85}
 </style>
-<div class="bar"><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span></div>
+<div class="bar"><span class="logos"><img src="logo-school.png" alt="ตราโรงเรียนดัดดรุณี" width="44" height="44"><img src="logo-math.png" alt="ตรากลุ่มสาระการเรียนรู้คณิตศาสตร์" width="44" height="44"></span><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span></div>
 
 <main id="app"></main>
 
@@ -234,10 +239,13 @@ a{color:inherit}
     animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*70ms)}
   .task h3{font-size:var(--lead)}
   .task p{grid-column:1;color:var(--soft)}
-  .task .btn{grid-column:2;grid-row:1/3}
+  .task .acts,.task>.btn{grid-column:2;grid-row:1/3;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .task-wrap{scroll-margin-top:12px}
+  .qframe{background:var(--surface);padding:0 0 8px;animation:rise .4s var(--rise) both}
+  .qframe iframe{display:block;width:100%;height:min(85vh,900px);min-height:560px;border:0;background:#fff}
   .how{background:var(--field);padding:20px 22px;margin-bottom:20px}
   .how b{font-family:"Mali",sans-serif;font-size:var(--lead);display:block;margin-bottom:6px}
-  @media (max-width:560px){.task{grid-template-columns:1fr}.task .btn{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+  @media (max-width:560px){.task{grid-template-columns:1fr}.task .acts,.task>.btn{grid-column:1;grid-row:auto;justify-content:flex-start;margin-top:8px}}
 
   .empty{background:var(--field);padding:clamp(28px,5vw,52px) clamp(20px,4vw,40px)}
   .empty h3{font-size:var(--l)}
@@ -308,19 +316,23 @@ var CONTENT = {
       ]}
     ],
     practice: [
-      { title:"สมการกำลังสองตัวแปรเดียว", desc:"แยกตัวประกอบ สูตร และโจทย์ปัญหา", url:"" },
-      { title:"ระบบสมการเชิงเส้นสองตัวแปร", desc:"ลักษณะของระบบสมการ การแก้ระบบสมการ และโจทย์ปัญหา", url:"" },
-      { title:"สถิติ", desc:"มัธยฐาน พิสัย ควอร์ไทล์ และแผนภาพกล่อง", url:"" }
+      { title:"มุมในวงกลม", desc:"มุมสองเท่า ผีเสื้อใหญ่ สี่เหลี่ยมใหญ่ มุมในครึ่งวงกลม และผสมหลายทฤษฎี", url:"https://nickybuu.github.io/Circle-M3/" },
+      { title:"สมการกำลังสองตัวแปรเดียว", desc:"รูปแบบของสมการ แยกตัวประกอบ กำลังสองสมบูรณ์ สูตรและจำนวนคำตอบ โจทย์ปัญหา", url:"https://nickybuu.github.io/Quadratic-Equation-m3/" },
+      { title:"การเปลี่ยนมุมมองในการแยกตัวประกอบ", desc:"แยกตัวประกอบ ต่อชิ้นส่วน (ภาพ) ดีกรีสูงกว่าสอง และแก้สมการ", url:"https://nickybuu.github.io/factoring-m3/" },
+      { title:"ระบบสมการเชิงเส้นสองตัวแปร", desc:"ลักษณะของระบบสมการ การแก้ระบบสมการ และโจทย์ปัญหา", url:"https://nickybuu.github.io/system-eq-m3/" },
+      { title:"สถิติ (3)", desc:"มัธยฐานและพิสัย ควอร์ไทล์ และแผนภาพกล่อง", url:"https://nickybuu.github.io/box-whisker-plot-m3/" }
     ],
     worksheets: [],
     summaries:  []
   },
   math1: { clips:[], practice:[
-      { title:"สมการเชิงเส้นตัวแปรเดียว", desc:"รู้จักสมการ แก้สมการ เศษส่วนและทศนิยม และโจทย์ปัญหา", url:"" }
+      { title:"สมการเชิงเส้นตัวแปรเดียว", desc:"รู้จักสมการ แก้สมการ สมการที่มีเศษส่วนและทศนิยม และโจทย์ปัญหา", url:"https://nickybuu.github.io/LinearEQ-m1/" },
+      { title:"เศษส่วนและทศนิยม", desc:"บวกลบ คูณหารเศษส่วน ทศนิยมและค่าประจำหลัก บวกลบคูณหารทศนิยม", url:"https://nickybuu.github.io/fraction-decimal-m1/" }
     ], worksheets:[], summaries:[] },
   ijso:  { clips:[], practice:[], worksheets:[], summaries:[] },
   math5: { clips:[], practice:[
-      { title:"ลำดับ", desc:"ความหมายของลำดับ หาพจน์ หาพจน์ถัดไป และหาพจน์ทั่วไป", url:"" }
+      { title:"ลำดับ", desc:"ความหมายของลำดับ หาพจน์จากสูตร พจน์ถัดไป และหาพจน์ทั่วไป", url:"https://nickybuu.github.io/sequence-m5/" },
+      { title:"ฟังก์ชันและกราฟ", desc:"ฟังก์ชันเชิงเส้น ขั้นบันได เอกซ์โพเนนเชียล และฟังก์ชันประยุกต์", url:"https://nickybuu.github.io/function-m5/" }
     ], worksheets:[], summaries:[] }
 };
 
@@ -608,11 +620,32 @@ var TABS = [
       document.createTextNode("โจทย์สุ่มใหม่ทุกครั้งและคละหลายแบบ แตะตัวเลือกแล้วเห็นเฉลยทันที ถ้าตอบผิดจะบอกว่าตัวเลือกที่เลือกผิดเพราะอะไร")
     ]));
     var list = el("div",{class:"tasks"});
+    function closeAll(){
+      Array.prototype.forEach.call(list.querySelectorAll(".qframe"), function(f){
+        var b = f.parentNode.querySelector(".acts button");
+        b.setAttribute("aria-expanded","false"); b.textContent = "เริ่มฝึกในหน้านี้";
+        f.remove();
+      });
+    }
     c.practice.forEach(function(t, i){
       var row = el("div",{class:"task",style:"--i:"+i},[ el("h3",{text:t.title}), el("p",{text:t.desc}) ]);
-      if (t.url) row.appendChild(el("a",{class:"btn",href:t.url,target:"_blank",rel:"noopener",text:"เริ่มฝึก"}));
-      else row.appendChild(el("span",{class:"btn","aria-disabled":"true",text:"กำลังนำขึ้นเว็บ"}));
-      list.appendChild(row);
+      var wrap = el("div",{class:"task-wrap"},[ row ]);
+      if (t.url){
+        var acts = el("div",{class:"acts"});
+        var go = el("button",{class:"btn",type:"button","aria-expanded":"false",text:"เริ่มฝึกในหน้านี้"});
+        acts.appendChild(go);
+        acts.appendChild(el("a",{class:"btn quiet",href:t.url,target:"_blank",rel:"noopener",text:"เปิดเต็มจอ"}));
+        row.appendChild(acts);
+        go.addEventListener("click", function(){
+          var wasOpen = !!wrap.querySelector(".qframe");
+          closeAll();                      /* เปิดได้ทีละอัน */
+          if (wasOpen) return;
+          wrap.appendChild(el("div",{class:"qframe"},[ el("iframe",{src:t.url,title:"แบบฝึกหัด "+t.title,allow:"autoplay; fullscreen"}) ]));
+          go.setAttribute("aria-expanded","true"); go.textContent = "ปิดแบบฝึกหัด";
+          wrap.scrollIntoView({behavior:"smooth",block:"start"});
+        });
+      } else row.appendChild(el("span",{class:"btn","aria-disabled":"true",text:"กำลังนำขึ้นเว็บ"}));
+      list.appendChild(wrap);
     });
     p.appendChild(list);
   }
