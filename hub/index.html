@@ -263,6 +263,16 @@ a{color:inherit}
   .sid-in input{flex:1 1 180px;min-height:52px;border:0;background:var(--field);padding:0 16px;font:inherit;font-size:var(--lead)}
   .sid-in input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   .sid-in button.btn{border:0;font:inherit;font-weight:700;cursor:pointer}
+  .sheets{display:grid;gap:10px;margin-top:16px}
+  .sheet{background:var(--field);padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;animation:rise .4s var(--rise) both;animation-delay:calc(var(--i,0)*50ms)}
+  .sheet-t{flex:1 1 16em;min-width:0}
+  .sheet-t b{display:block;font-family:"Mali",sans-serif;font-size:var(--body)}
+  .sheet-t small{color:var(--soft);font-size:var(--small)}
+  .sheet .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .sheet .err-line{flex-basis:100%;margin:0}
+  .sheet .err-line:empty{display:none}
+  .sheet .btn.quiet{background:var(--surface)}
+  .sheet .btn.quiet:hover{background:var(--band)}
   .err-line{color:#9c2c58;min-height:1.6em}
   .nav{padding:20px var(--margin) 0;display:grid;gap:14px}
   .subjects{display:flex;gap:8px;flex-wrap:wrap}
@@ -321,6 +331,7 @@ a{color:inherit}
    ข้อมูลทั้งหมดอยู่ตรงนี้ — ครูแก้ที่นี่ที่เดียว หน้าเว็บจะปรับตามเอง
    ============================================================ */
 var API_URL = "https://script.google.com/macros/s/AKfycbywFJRl1KwVs26qY_opmhuln7UxmzvE5Wv4Mb3tPonPGI7A_yOgHnN-8-dvkmsHAMvK4w/exec";   // ลิงก์เดียวกับหน้าตรวจงานค้างส่ง
+var WS_URL = "";   // ลิงก์ /exec ของ "ระบบส่งใบงาน" (สคริปต์ใหม่) — ว่างไว้ = แท็บใบงานขึ้นว่ากำลังเปิดระบบ
 var CHECK_URL = "https://nickybuu.github.io/ddn-homework/";   // หน้าตรวจงานค้างส่งเดิมของครู
 
 var SUBJECTS = {
@@ -401,17 +412,17 @@ var TABS = [
    ============================================================ */
 (function(){
   var app = document.getElementById("app");
-  var state = { room:null, subject:null, tab:"clips", student:null };
+  var state = { room:null, subject:null, tab:"clips", student:null, sheets:null };
 
   /* ---------- นักเรียน: รหัส → ห้อง (ใช้ API เดียวกับหน้าตรวจงานค้างส่ง) ---------- */
   var SID_KEY = "hub-sid";
   function loadSid(){ try{ return localStorage.getItem(SID_KEY) || ""; }catch(e){ return ""; } }
   function saveSid(v){ try{ if (v) localStorage.setItem(SID_KEY, v); else localStorage.removeItem(SID_KEY); }catch(e){} }
-  function post(fn, args){
+  function post(fn, args, url){
     /* Apps Script บางครั้งตอบช้า ตั้งเวลารอสูงสุด 25 วินาที ไม่ให้ปุ่มค้าง */
     var ctl = window.AbortController ? new AbortController() : null;
     var t = ctl ? setTimeout(function(){ ctl.abort(); }, 25000) : null;
-    return fetch(API_URL, { method:"POST", body: JSON.stringify({ fn:fn, args:args }), signal: ctl ? ctl.signal : undefined })
+    return fetch(url || API_URL, { method:"POST", body: JSON.stringify({ fn:fn, args:args }), signal: ctl ? ctl.signal : undefined })
       .then(function(r){ clearTimeout(t); return r; }, function(e){ clearTimeout(t); throw e; });
   }
   function lookup(code){
@@ -456,7 +467,7 @@ var TABS = [
     g.addEventListener("click", function(){ state.tab="check"; drawTabs(); drawPanel(); $("#panel").scrollIntoView({behavior:"smooth"}); });
     w.appendChild(g);
     var o = el("button",{type:"button",text:"ไม่ใช่ฉัน"});
-    o.addEventListener("click", function(){ state.student=null; saveSid(""); drawWho(); if (state.tab==="check") drawPanel(); });
+    o.addEventListener("click", function(){ state.student=null; state.sheets=null; saveSid(""); drawWho(); if (state.tab==="check" || state.tab==="sheets") drawPanel(); });
     w.appendChild(o);
   }
 
@@ -522,7 +533,7 @@ var TABS = [
       lookup(v).then(function(d){
         sidGo.disabled = false; sidGo.textContent = "เข้าห้องของฉัน";
         var r = roomOf(d);
-        state.student = d; saveSid(v);
+        state.student = d; state.sheets = null; saveSid(v);
         if (r){ showRoom(r.room.id, r.sub); return; }
         sidMsg.textContent = "";
         sidMsg.appendChild(document.createTextNode("สวัสดี " + (d.who.nick||d.who.name) + " (ม." + d.who.cls + ") ห้องนี้ไม่ได้อยู่ในหน้านี้ "));
@@ -605,7 +616,7 @@ var TABS = [
     p.setAttribute("aria-labelledby","tab-"+state.tab);
     if (state.tab === "clips") drawClips(p, c);
     else if (state.tab === "practice") drawPractice(p, c);
-    else if (state.tab === "sheets") drawLinks(p, c.worksheets, "ใบงาน");
+    else if (state.tab === "sheets") drawSheets(p);
     else if (state.tab === "sum") drawLinks(p, c.summaries, "สรุปความรู้");
     else drawCheck(p);
   }
@@ -719,7 +730,7 @@ var TABS = [
     EXTRA_PRACTICE.forEach(function(t){ quiz.push(t); });
     return { quiz:quiz, clips:clips, sheets:sheets };
   }
-  var LIB_TYPES = [ {id:"all",label:"ทั้งหมด"}, {id:"quiz",label:"แบบฝึกหัด"}, {id:"clips",label:"คลิป"}, {id:"sheets",label:"ใบงาน"} ];
+  var LIB_TYPES = [ {id:"all",label:"ทั้งหมด"}, {id:"quiz",label:"แบบฝึกหัด"}, {id:"clips",label:"คลิป"} ];
   var libState = { level:"all", type:"all" };
   function drawLibrary(){
     var L = libraryItems();
@@ -766,10 +777,9 @@ var TABS = [
       if (!cl.length) s2.appendChild(el("p",{class:"lib-empty",text:"ยังไม่มีคลิปของระดับชั้นนี้"}));
       else { var g2 = el("div",{class:"clips"}); cl.forEach(function(x, i){ g2.appendChild(clipCard(x.it, i+1)); }); s2.appendChild(g2); }
     }
-    if (show("sheets")){
-      var s3 = sec("ใบงาน"), sh = L.sheets.filter(pass);
-      if (!sh.length) s3.appendChild(el("p",{class:"lib-empty",text:"ครูนิกกำลังทยอยนำใบงานขึ้นเว็บ ไว้มาดูใหม่เร็ว ๆ นี้นะ"}));
-      else { var g3 = el("div",{class:"res"}); sh.forEach(function(w){ g3.appendChild(el("a",{href:w.url,target:"_blank",rel:"noopener",text:w.title + " (" + w.level + ")"})); }); s3.appendChild(g3); }
+    if (libState.type==="all"){
+      var s3 = sec("ใบงาน");
+      s3.appendChild(el("p",{class:"lib-empty",text:"ใบงานเปิดให้เฉพาะนักเรียนของครูนิก ใส่รหัสนักเรียนด้านบน แล้วเปิดแท็บ \u201cใบงาน\u201d ในห้องของตัวเอง"}));
     }
   }
 
@@ -814,6 +824,92 @@ var TABS = [
       list.appendChild(wrap);
     });
     p.appendChild(list);
+  }
+
+  /* ---------- ใบงาน (เฉพาะนักเรียนที่ใส่รหัส ไฟล์ส่งมาจากระบบส่งใบงานที่ตรวจรหัสก่อน) ---------- */
+  function wsCall(fn, args){
+    return post(fn, args, WS_URL)
+      .then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function(j){ if (!j || !j.ok){ var e = new Error("ws"); e.msg = (j && j.err) || "เปิดใบงานไม่ได้ ลองอีกครั้ง"; throw e; } return j.v; });
+  }
+  function idForm(onDone){
+    var f = el("form",{class:"sid-in",novalidate:""});
+    var inp = el("input",{type:"text",inputmode:"numeric",maxlength:"10","aria-label":"รหัสนักเรียน",placeholder:"เช่น 12345",autocomplete:"off"});
+    var go = el("button",{class:"btn",type:"submit",text:"เข้าสู่ห้องของฉัน"});
+    var er = el("p",{class:"err-line",role:"alert"});
+    inp.value = loadSid();
+    f.appendChild(inp); f.appendChild(go);
+    f.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var v = inp.value.replace(/\s+/g,""); er.textContent = "";
+      if (!v){ er.textContent = "พิมพ์รหัสนักเรียนก่อน"; return; }
+      go.disabled = true; go.textContent = "กำลังตรวจ...";
+      lookup(v).then(function(dd){ state.student = dd; state.sheets = null; saveSid(v); drawWho(); onDone(); })
+        .catch(function(e){ go.disabled = false; go.textContent = "เข้าสู่ห้องของฉัน"; er.textContent = errText(e); });
+    });
+    return el("div",{},[ f, er ]);
+  }
+  function b64Blob(b64){
+    var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    return new Blob([u], { type:"application/pdf" });
+  }
+  function drawSheets(p){
+    var box = el("div",{class:"check"});
+    box.appendChild(el("h3",{text:"ใบงาน"}));
+    p.appendChild(box);
+    if (!WS_URL){ box.appendChild(el("p",{text:"ครูนิกกำลังเปิดระบบใบงาน ไว้มาดูใหม่เร็ว ๆ นี้นะ"})); return; }
+    if (!state.student){
+      box.appendChild(el("p",{text:"ใบงานเปิดให้เฉพาะนักเรียนของครูนิก ใส่รหัสนักเรียนเพื่อดาวน์โหลดใบงานฉบับนักเรียน"}));
+      box.appendChild(idForm(function(){ drawPanel(); }));
+      return;
+    }
+    var code = SUBJECTS[state.subject].code;
+    if (!state.sheets){
+      var wait = el("p",{class:"note",text:"กำลังโหลดรายการใบงาน..."});
+      box.appendChild(wait);
+      var sid = loadSid();
+      wsCall("sheets", [sid]).then(function(v){
+        if (loadSid() !== sid) return;
+        state.sheets = v; if (state.tab === "sheets") drawPanel();
+      }).catch(function(e){
+        wait.textContent = errText(e);
+        var again = el("button",{class:"btn quiet",type:"button",text:"ลองอีกครั้ง"});
+        again.addEventListener("click", function(){ drawPanel(); });
+        box.appendChild(again);
+      });
+      return;
+    }
+    var items = (state.sheets.items || []).filter(function(it){ return it.subject === code; });
+    if (!items.length){
+      box.appendChild(el("p",{text: state.sheets.subjects && state.sheets.subjects.indexOf(code) < 0
+        ? "รหัสนี้ไม่ได้ลงทะเบียนวิชา " + code + " จึงเปิดใบงานของวิชานี้ไม่ได้"
+        : "ยังไม่มีใบงานของวิชานี้ ไว้มาดูใหม่เร็ว ๆ นี้นะ"}));
+      return;
+    }
+    box.appendChild(el("p",{text:"ใบงานฉบับนักเรียนของวิชา " + code + " กดเปิดแล้วดาวน์โหลดเก็บไว้ หรือพิมพ์ออกมาทำได้เลย"}));
+    var list = el("div",{class:"sheets"});
+    items.forEach(function(it, i){
+      var row = el("div",{class:"sheet",style:"--i:"+i});
+      row.appendChild(el("div",{class:"sheet-t"},[ el("b",{text:it.title}), el("small",{text: it.size ? (it.size/1048576).toFixed(1) + " MB" : ""}) ]));
+      var acts = el("div",{class:"acts"});
+      var open = el("button",{class:"btn",type:"button",text:"เปิดใบงาน"});
+      var msg = el("p",{class:"err-line",role:"alert"});
+      open.addEventListener("click", function(){
+        open.disabled = true; open.textContent = "กำลังโหลด..."; msg.textContent = "";
+        wsCall("sheet", [loadSid(), it.id]).then(function(v){
+          var url = URL.createObjectURL(b64Blob(v.b64));
+          var fname = (v.title || it.title) + ".pdf";
+          acts.textContent = "";
+          acts.appendChild(el("a",{class:"btn",href:url,target:"_blank",rel:"noopener",text:"เปิดดู"}));
+          acts.appendChild(el("a",{class:"btn quiet",href:url,download:fname,text:"ดาวน์โหลด"}));
+        }).catch(function(e){ open.disabled = false; open.textContent = "เปิดใบงาน"; msg.textContent = errText(e); });
+      });
+      acts.appendChild(open);
+      row.appendChild(acts); row.appendChild(msg);
+      list.appendChild(row);
+    });
+    box.appendChild(list);
   }
 
   /* ---------- ใบงาน / สรุปความรู้ ---------- */
@@ -943,7 +1039,7 @@ var TABS = [
         var v = inp.value.replace(/\s+/g,""); er.textContent = "";
         if (!v){ er.textContent = "พิมพ์รหัสนักเรียนก่อน"; return; }
         go.disabled = true; go.textContent = "กำลังตรวจ...";
-        lookup(v).then(function(dd){ state.student = dd; saveSid(v); drawWho(); drawPanel(); })
+        lookup(v).then(function(dd){ state.student = dd; state.sheets = null; saveSid(v); drawWho(); drawPanel(); })
           .catch(function(e){ go.disabled = false; go.textContent = "ตรวจงานของฉัน"; er.textContent = errText(e); });
       });
       box.appendChild(f); box.appendChild(er);
