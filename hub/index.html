@@ -93,10 +93,18 @@ a{color:inherit}
 .bar .logos img{width:44px;height:44px;object-fit:contain;display:block}
 .bar .logos img+img{border-radius:50%;transform:scale(1.06)}
 @media (max-width:520px){.bar .logos img{width:36px;height:36px}.bar .where{display:none}}
+.bar .acct{margin-left:auto;display:flex;align-items:center;gap:10px}
+.bar .acct[hidden]{display:none}
+.bar.in .where{display:none}
+.bar .acct b{font-family:"Mali",sans-serif;font-size:var(--body)}
+.bar .acct button{white-space:nowrap;background:var(--surface);border-radius:999px;padding:0 18px;min-height:44px;font-weight:700;transition:background .15s,transform .15s var(--rise)}
+.bar .acct button:hover{background:var(--accent)}
+.bar .acct button:active{transform:scale(.97)}
+@media (max-width:520px){.bar.in .mark{display:none}.bar .acct b{font-size:var(--small)}}
 .bar .mark{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
 .bar .where{margin-left:auto;font-size:var(--small);opacity:.85}
 </style>
-<div class="bar"><span class="logos"><img src="logo-school.png" alt="ตราโรงเรียนดัดดรุณี" width="44" height="44"><img src="logo-math.png" alt="ตรากลุ่มสาระการเรียนรู้คณิตศาสตร์" width="44" height="44"></span><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span></div>
+<div class="bar"><span class="logos"><img src="logo-school.png" alt="ตราโรงเรียนดัดดรุณี" width="44" height="44"><img src="logo-math.png" alt="ตรากลุ่มสาระการเรียนรู้คณิตศาสตร์" width="44" height="44"></span><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span><span class="acct" id="acct" hidden></span></div>
 
 <main id="app"></main>
 
@@ -216,21 +224,18 @@ a{color:inherit}
   .head{background:var(--ground);color:var(--ink);padding:20px var(--margin) clamp(28px,5vw,56px)}
   @media (min-width:900px){
     .head{background:#f5f2f9 url(room-kids.jpg) right bottom/auto 92% no-repeat;min-height:400px}
-    .head .who{max-width:calc(100% - min(46vw,560px))}
   }
   .back{background:var(--band2);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;transition:background .15s}
   .back:hover{background:var(--accent)}
   .head h1{margin-top:clamp(20px,4vw,44px);font-size:clamp(64px,15vw,120px);line-height:.95;letter-spacing:-.02em}
   .head p{margin-top:12px;font-size:var(--lead);color:var(--ink)}
-  .head .who{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:20px;background:var(--pinkfield);padding:12px 16px;animation:rise .45s var(--rise) both}
+  .head .who{display:inline-flex;align-items:center;gap:10px;margin-top:20px;background:var(--accent);color:var(--ink);border-radius:999px;padding:6px 8px 6px 18px;min-height:48px;font-weight:700;animation:rise .45s var(--rise) both;transition:background .15s,transform .15s var(--rise)}
   .head .who[hidden]{display:none}
-  .head .who span{font-size:var(--body)}
-  .who .tag{background:var(--accent);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:var(--small)}
-  .who .tag.ok{background:#c4ecd6}
-  .who .logout{margin-left:auto;background:var(--surface);border-radius:999px;padding:0 18px;text-decoration:none;font-weight:700}
-  .who .logout:hover{background:var(--accent)}
-  .who button{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;font-size:var(--small)}
-  .who button.go-check{font-weight:700}
+  .head .who:hover{background:var(--accent-press)}
+  .head .who:active{transform:scale(.98)}
+  .head .who.ok{background:#c4ecd6}
+  .head .who.ok:hover{background:#ade3c5}
+  .head .who .go{background:var(--surface);border-radius:999px;padding:6px 14px;font-size:var(--small)}
   .owe{display:grid;gap:12px;margin:20px 0}
   .owe-s{background:var(--field);padding:16px 20px}
   .owe-s h4{font-family:"Mali",sans-serif;font-size:var(--lead)}
@@ -327,7 +332,7 @@ a{color:inherit}
     <button class="back" id="btn-home" type="button">← เลือกห้องอื่น</button>
     <h1 id="room-title"></h1>
     <p id="room-sub"></p>
-    <p class="who" id="who" hidden></p>
+    <button type="button" class="who" id="who" hidden></button>
   </section>
   <div class="nav">
     <div class="subjects" id="subjects" role="group" aria-label="เลือกวิชา"></div>
@@ -470,22 +475,31 @@ var TABS = [
     var m = $("#sid-msg"); if (m) m.textContent = "ออกจากระบบแล้ว";
   }
   function owedCount(d){ return d ? (d.owedTotal||0) : 0; }
+  /* แถบบนสุด: ชื่อนักเรียน + ออกจากระบบ (เห็นทุกหน้าเมื่อเครื่องจำรหัสไว้) */
+  function drawAcct(){
+    var a = document.getElementById("acct"), bar = document.querySelector(".bar");
+    a.textContent = "";
+    var on = !!(state.student || loadSid());
+    a.hidden = !on; bar.classList.toggle("in", on);
+    if (!on) return;
+    if (state.student) a.appendChild(el("b",{text:"สวัสดี " + (state.student.who.nick || state.student.who.name)}));
+    var o = el("button",{type:"button",text:"ออกจากระบบ"});
+    o.addEventListener("click", logout);
+    a.appendChild(o);
+  }
+  /* ส่วนหัวห้อง: ป้ายเดียว บอกงานค้าง กดแล้วไปแท็บตรวจงาน */
   function drawWho(){
+    drawAcct();
     var w = $("#who"); if (!w) return;
     var d = state.student;
     w.textContent = "";
     if (!d){ w.hidden = true; return; }
     w.hidden = false;
-    var name = (d.who.nick || d.who.name);
-    w.appendChild(el("span",{text:"สวัสดี " + name}));
     var n = owedCount(d);
-    w.appendChild(el("span",{class:"tag"+(n?"":" ok"),text: n ? "ค้าง "+n+" งาน" : "ไม่มีงานค้าง"}));
-    var g = el("button",{type:"button",class:"go-check",text:"ดูรายละเอียด"});
-    g.addEventListener("click", function(){ state.tab="check"; drawTabs(); drawPanel(); $("#panel").scrollIntoView({behavior:"smooth"}); });
-    w.appendChild(g);
-    var o = el("button",{type:"button",class:"logout",text:"ออกจากระบบ"});
-    o.addEventListener("click", logout);
-    w.appendChild(o);
+    w.className = "who" + (n ? "" : " ok");
+    w.appendChild(el("span",{text: n ? "ค้าง " + n + " งาน" : "ไม่มีงานค้าง"}));
+    w.appendChild(el("span",{class:"go",text:"ดูรายละเอียด"}));
+    w.onclick = function(){ state.tab="check"; drawTabs(); drawPanel(); $("#panel").scrollIntoView({behavior:"smooth"}); };
   }
 
   function $(sel, root){ return (root||document).querySelector(sel); }
@@ -535,12 +549,7 @@ var TABS = [
     }
     var sidIn = $("#sid"), sidMsg = $("#sid-msg"), sidGo = $("#sid-go");
     sidIn.value = loadSid();
-    if (loadSid()){
-      var clr = el("button",{type:"button",class:"back-link",text:"ออกจากระบบ"});
-      clr.addEventListener("click", function(){ logout(); });
-      $("#resume").appendChild(document.createTextNode(" "));
-      $("#resume").appendChild(clr);
-    }
+    drawAcct();
     $("#sid-form").addEventListener("submit", function(ev){
       ev.preventDefault();
       var v = sidIn.value.replace(/\s+/g,"");
