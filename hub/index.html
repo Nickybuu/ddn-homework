@@ -12,7 +12,7 @@
 :root{
   color-scheme:light;
   --ink:#25407a;        /* ตัวอักษรน้ำเงินเข้ม อ่านชัดบนพื้นพาสเทล */
-  --ground:#f6f4f9;     /* ขาวอมม่วง สีเดียวกับพื้นภาพนักเรียน ภาพจึงกลืนกับหน้าเว็บ */
+  --ground:#f5f3f8;     /* ขาวอมม่วง สีเดียวกับพื้นภาพนักเรียน ภาพจึงกลืนกับหน้าเว็บ */
   --surface:#ffffff;
   --band:#ece6f6;       /* ม่วงลาเวนเดอร์อ่อน: ท้ายหน้า ป้ายระดับชั้น */
   --band2:#dcd2ef;      /* ลาเวนเดอร์เข้มขึ้นหนึ่งขั้น ไว้กดและกล่องตัวเลข */
@@ -183,7 +183,7 @@ a{color:inherit}
   @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"art" "text" "go" "facts"}.art{margin:0 -8px}}
   </style>
   <section class="hero">
-    <figure class="art"><img src="hero-kids.jpg" width="1400" height="905" alt="ภาพการ์ตูนนักเรียนชายหญิงในชุดนักเรียน ถือดินสอ ไม้โปรแทรกเตอร์ และวงเวียน ชี้กราฟพาราโบลา ล้อมด้วยสัญลักษณ์คณิตศาสตร์" fetchpriority="high"></figure>
+    <figure class="art"><img id="art" width="1400" height="933" alt="" fetchpriority="high"></figure>
     <div class="hero-text">
       <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
       <p class="lede">นักเรียนใส่รหัสแล้วเข้าห้องของตัวเอง ดูงานค้าง วันลา คลิป และแบบฝึก ส่วนคลังสื่อด้านล่างเปิดให้ทุกคน</p>
@@ -223,7 +223,7 @@ a{color:inherit}
   <style>
   .head{background:var(--ground);color:var(--ink);padding:20px var(--margin) clamp(28px,5vw,56px)}
   @media (min-width:900px){
-    .head{background:#f5f2f9 url(room-kids.jpg) right bottom/auto 92% no-repeat;min-height:400px}
+    .head{background:var(--ground) var(--art-bg, none) right center/auto 96% no-repeat;min-height:400px}
   }
   .back{background:var(--band2);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;transition:background .15s}
   .back:hover{background:var(--accent)}
@@ -414,6 +414,29 @@ var EXTRA_PRACTICE = [
 ];
 var SUBJECT_LEVEL = { math1:"ม.1", ijso:"ม.1", math3:"ม.3", math5:"ม.5" };
 
+/* ภาพหัวเว็บ สุ่มเปลี่ยนทุกครั้งที่เปิด (ไม่ซ้ำกับครั้งก่อน) — เพิ่มภาพ: วางไฟล์ art-12.jpg แล้วเพิ่มบรรทัดในรายการนี้ */
+var ARTS = [
+  { src:"art-01.jpg", alt:"นักเรียนสามคนถือดินสอยักษ์ วงเวียน และไม้โปรแทรกเตอร์ ชี้กราฟพาราโบลา" },
+  { src:"art-02.jpg", alt:"นักเรียนสามคนนั่งบนเบาะทำแบบฝึกหัดในแท็บเล็ตและโน้ตบุ๊ก ดีใจที่ตอบถูก" },
+  { src:"art-03.jpg", alt:"นักเรียนแบ่งเค้กเป็นชิ้นเท่า ๆ กัน มีแผนภูมิวงกลมและเครื่องหมายร้อยละลอยอยู่" },
+  { src:"art-04.jpg", alt:"นักเรียนเดินตามเส้นกราฟพาราโบลาบนตารางพิกัด อีกคนใช้ไม้บรรทัดลากเส้นตรง" },
+  { src:"art-05.jpg", alt:"นักเรียนปีนบันไดบล็อกตัวเลข 1 ถึง 5 ที่สูงขึ้นทีละขั้น" },
+  { src:"art-06.jpg", alt:"นักเรียนวัดความสูงของต้นไม้ด้วยไม้ฉากสามเหลี่ยมและเงาของต้นไม้" },
+  { src:"art-07.jpg", alt:"นักเรียนสำรวจทรงสามมิติ ปริซึม พีระมิด ทรงกลม กรวย และทรงกระบอก" },
+  { src:"art-08.jpg", alt:"นักเรียนทอยลูกเต๋า โยนเหรียญ และหมุนวงล้อเสี่ยงทาย" },
+  { src:"art-09.jpg", alt:"นักเรียนต่อบล็อกเป็นแผนภูมิแท่ง มีแผนภาพกล่องลอยอยู่ด้านบน" },
+  { src:"art-10.jpg", alt:"นักเรียนวาดวงกลมบนพื้นด้วยวงเวียนยักษ์และวัดมุมด้วยไม้โปรแทรกเตอร์" },
+  { src:"art-11.jpg", alt:"นักเรียนวางบล็อกบนตาชั่งให้สองข้างเท่ากันเหมือนสมการ" }
+];
+var ART = (function(){
+  var last = -1; try { last = parseInt(localStorage.getItem("hub-art"), 10); } catch(e){}
+  var i = Math.floor(Math.random() * ARTS.length);
+  if (ARTS.length > 1 && i === last) i = (i + 1 + Math.floor(Math.random() * (ARTS.length - 1))) % ARTS.length;
+  try { localStorage.setItem("hub-art", String(i)); } catch(e){}
+  document.documentElement.style.setProperty("--art-bg", 'url("' + ARTS[i].src + '")');
+  return ARTS[i];
+})();
+
 var TABS = [
   { id:"clips",    label:"คลิป" },
   { id:"practice", label:"ฝึกโจทย์" },
@@ -528,6 +551,7 @@ var TABS = [
     state.room = null;
     setHash("");
     mount("tpl-home");
+    var artImg = $("#art"); artImg.src = ART.src; artImg.alt = ART.alt;
 
     /* ตัวเลขทั้งหมดนับจากข้อมูลจริงด้านบน ไม่พิมพ์เอง */
     var nSubjects = {}; ROOMS.forEach(function(r){ r.subjects.forEach(function(s){ nSubjects[s]=1; }); });
