@@ -219,6 +219,8 @@ a{color:inherit}
   .head .who span{font-size:var(--body)}
   .who .tag{background:var(--accent);color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;font-size:var(--small)}
   .who .tag.ok{background:#c4ecd6}
+  .who .logout{margin-left:auto;background:var(--surface);border-radius:999px;padding:0 18px;text-decoration:none;font-weight:700}
+  .who .logout:hover{background:var(--accent)}
   .who button{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px;font-size:var(--small)}
   .who button.go-check{font-weight:700}
   .owe{display:grid;gap:12px;margin:20px 0}
@@ -452,6 +454,13 @@ var TABS = [
     });
     return { room:r, sub:sub };
   }
+  /* ออกจากระบบ: ล้างรหัสที่เครื่องจำไว้ แล้วกลับหน้าแรก คนต่อไปที่ใช้เครื่องนี้จะไม่เห็นข้อมูลของเรา */
+  function logout(){
+    state.student = null; state.sheets = null; saveSid("");
+    try{ localStorage.removeItem("hub-last"); }catch(e){}
+    showHome();
+    var m = $("#sid-msg"); if (m) m.textContent = "ออกจากระบบแล้ว";
+  }
   function owedCount(d){ return d ? (d.owedTotal||0) : 0; }
   function drawWho(){
     var w = $("#who"); if (!w) return;
@@ -466,8 +475,8 @@ var TABS = [
     var g = el("button",{type:"button",class:"go-check",text:"ดูรายละเอียด"});
     g.addEventListener("click", function(){ state.tab="check"; drawTabs(); drawPanel(); $("#panel").scrollIntoView({behavior:"smooth"}); });
     w.appendChild(g);
-    var o = el("button",{type:"button",text:"ไม่ใช่ฉัน"});
-    o.addEventListener("click", function(){ state.student=null; state.sheets=null; saveSid(""); drawWho(); if (state.tab==="check" || state.tab==="sheets") drawPanel(); });
+    var o = el("button",{type:"button",class:"logout",text:"ออกจากระบบ"});
+    o.addEventListener("click", logout);
     w.appendChild(o);
   }
 
@@ -519,8 +528,8 @@ var TABS = [
     var sidIn = $("#sid"), sidMsg = $("#sid-msg"), sidGo = $("#sid-go");
     sidIn.value = loadSid();
     if (loadSid()){
-      var clr = el("button",{type:"button",class:"back-link",text:"ไม่ใช่รหัสของฉัน ล้างออก"});
-      clr.addEventListener("click", function(){ saveSid(""); state.student = null; sidIn.value = ""; clr.remove(); sidIn.focus(); });
+      var clr = el("button",{type:"button",class:"back-link",text:"ออกจากระบบ"});
+      clr.addEventListener("click", function(){ logout(); });
       $("#resume").appendChild(document.createTextNode(" "));
       $("#resume").appendChild(clr);
     }
