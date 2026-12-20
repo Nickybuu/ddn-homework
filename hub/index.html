@@ -12,11 +12,11 @@
 :root{
   color-scheme:light;
   --ink:#25407a;        /* ตัวอักษรน้ำเงินเข้ม อ่านชัดบนพื้นพาสเทล */
-  --ground:#f7f4fc;     /* ขาวอมม่วงอ่อน */
+  --ground:#f6f4f9;     /* ขาวอมม่วง สีเดียวกับพื้นภาพนักเรียน ภาพจึงกลืนกับหน้าเว็บ */
   --surface:#ffffff;
-  --band:#cfe0fb;       /* พาสเทลน้ำเงิน: แถบบน ส่วนหัว ท้ายหน้า */
-  --band2:#b9d1f6;      /* น้ำเงินเข้มขึ้นหนึ่งขั้น ไว้กดและกล่องตัวเลข */
-  --field:#e3ecfb;
+  --band:#ece6f6;       /* ม่วงลาเวนเดอร์อ่อน: ท้ายหน้า ป้ายระดับชั้น */
+  --band2:#dcd2ef;      /* ลาเวนเดอร์เข้มขึ้นหนึ่งขั้น ไว้กดและกล่องตัวเลข */
+  --field:#efeaf7;
   --soft:#304a84;
   --accent:#f6b8d0;     /* พาสเทลชมพู: ปุ่มและแท็บที่เลือก ตัวอักษรบนปุ่มใช้สีหมึก */
   --accent-press:#f09fc0;
@@ -88,7 +88,7 @@ a{color:inherit}
 <body>
 
 <style>
-.bar{background:var(--band);color:var(--ink);padding:14px var(--margin);display:flex;align-items:center;gap:14px}
+.bar{background:var(--ground);color:var(--ink);padding:14px var(--margin);display:flex;align-items:center;gap:14px}
 .bar .logos{display:flex;gap:8px;flex:none}
 .bar .logos img{width:44px;height:44px;object-fit:contain;display:block}
 .bar .logos img+img{border-radius:50%;transform:scale(1.06)}
@@ -114,11 +114,14 @@ a{color:inherit}
 
 <template id="tpl-home">
   <style>
-  .hero{background:var(--band);color:var(--ink);padding:clamp(36px,7vw,88px) var(--margin) clamp(40px,7vw,80px);display:grid;gap:36px 56px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-areas:"text facts" "go facts";align-items:end}
+  .hero{background:var(--ground);color:var(--ink);padding:clamp(16px,3vw,40px) var(--margin) clamp(40px,6vw,72px);display:grid;gap:28px 48px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"text art" "go facts";align-items:center}
+  .art{grid-area:art;margin:0;animation:rise .7s var(--rise) .1s both}
+  .art img{display:block;width:100%;height:auto;mix-blend-mode:darken}
+  .hero .go,.facts{align-self:start}
   .hero-text{grid-area:text}
   .facts{grid-area:facts}
   .hero .go{grid-area:go}
-  .hero h1{font-size:var(--xl);letter-spacing:-.01em;animation:rise .6s var(--rise) both}
+  .hero h1{font-size:clamp(36px,5.2vw,80px);letter-spacing:-.01em;animation:rise .6s var(--rise) both}
   .hero .lede{margin-top:20px;font-size:var(--lead);max-width:34ch;color:var(--ink);animation:rise .6s var(--rise) .1s both}
   .hero .go{margin-top:0;animation:rise .6s var(--rise) .2s both}
   .sid{display:grid;gap:10px;max-width:460px}
@@ -169,9 +172,10 @@ a{color:inherit}
   .room span{display:none}
   .room:hover span{color:var(--ink)}
   @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-  @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"text" "facts" "go"}}
+  @media (max-width:820px){.hero{grid-template-columns:1fr;grid-template-areas:"art" "text" "go" "facts"}.art{margin:0 -8px}}
   </style>
   <section class="hero">
+    <figure class="art"><img src="hero-kids.jpg" width="1400" height="905" alt="ภาพการ์ตูนนักเรียนชายหญิงในชุดนักเรียน ถือดินสอ ไม้โปรแทรกเตอร์ และวงเวียน ชี้กราฟพาราโบลา ล้อมด้วยสัญลักษณ์คณิตศาสตร์" fetchpriority="high"></figure>
     <div class="hero-text">
       <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
       <p class="lede">นักเรียนใส่รหัสแล้วเข้าห้องของตัวเอง ดูงานค้าง วันลา คลิป และแบบฝึก ส่วนคลังสื่อด้านล่างเปิดให้ทุกคน</p>
@@ -209,7 +213,11 @@ a{color:inherit}
 
 <template id="tpl-room">
   <style>
-  .head{background:var(--band);color:var(--ink);padding:20px var(--margin) clamp(28px,5vw,56px)}
+  .head{background:var(--ground);color:var(--ink);padding:20px var(--margin) clamp(28px,5vw,56px)}
+  @media (min-width:900px){
+    .head{background:#f5f2f9 url(room-kids.jpg) right bottom/auto 92% no-repeat;min-height:400px}
+    .head .who{max-width:calc(100% - min(46vw,560px))}
+  }
   .back{background:var(--band2);color:var(--ink);border-radius:999px;padding:8px 18px;min-height:44px;transition:background .15s}
   .back:hover{background:var(--accent)}
   .head h1{margin-top:clamp(20px,4vw,44px);font-size:clamp(64px,15vw,120px);line-height:.95;letter-spacing:-.02em}
