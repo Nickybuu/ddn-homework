@@ -44,6 +44,23 @@
 .qbar .qclose{background:var(--accent);border-radius:999px;padding:0 16px;height:40px;font-weight:700;margin-left:6px}
 .qbar .qclose:hover{background:var(--accent-press)}
 body.noscroll{overflow:hidden}
+.qbar .qdl{background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;height:40px;display:inline-flex;align-items:center;font-weight:700;text-decoration:none;margin-left:6px;white-space:nowrap}
+.qbar .qdl:hover{background:var(--pinkfield)}
+.sumview{flex:1;overflow:auto;background:var(--field);padding:16px;display:grid;gap:16px;justify-items:center;align-content:start}
+.sumview img{width:100%;max-width:900px;height:auto;display:block;background:#fff}
+.sums{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.sumcard{background:var(--surface);display:flex;flex-direction:column;animation:rise .45s var(--rise) both;animation-delay:calc(var(--i,0)*50ms)}
+.sumthumb{display:block;width:100%;aspect-ratio:3/2;overflow:hidden;background:var(--field);padding:0;cursor:zoom-in}
+.sumthumb img{width:100%;height:auto;display:block;transition:transform .35s var(--rise)}
+.sumthumb:hover img{transform:scale(1.04)}
+.sumtext{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.sumtext h4{font-family:"Mali",sans-serif;font-size:var(--lead);line-height:1.3;margin:0}
+.sumtext p{color:var(--soft);font-size:var(--small);flex:1}
+.sumtext .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sumtext .lv{align-self:flex-start;background:var(--band);border-radius:999px;padding:2px 12px;font-size:var(--small);font-weight:700}
+.sumgrp+.sumgrp{margin-top:28px}
+.sumlv{font-family:"Mali",sans-serif;font-size:var(--lead);margin:0 0 12px}
+@media (max-width:520px){.qbar .qdl{padding:0 12px}}
 .clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 16px}
 .clip{background:var(--surface);animation:rise .5s var(--rise) both;animation-delay:calc(var(--i,0)*60ms)}
 .thumb{position:relative;display:block;width:100%;aspect-ratio:16/9;background:var(--band);overflow:hidden;text-align:left}
@@ -393,17 +410,31 @@ var CONTENT = {
       { title:"สถิติ (3)", desc:"มัธยฐานและพิสัย ควอร์ไทล์ และแผนภาพกล่อง", url:"https://nickybuu.github.io/box-whisker-plot-m3/" }
     ],
     worksheets: [],
-    summaries:  []
+    summaries:  [
+      { key:"m3-1", pages:1, title:"ระบบสมการเชิงเส้นสองตัวแปร", chapter:"เล่ม 2 บทที่ 1" },
+      { key:"m3-2", pages:1, title:"วงกลม", chapter:"เล่ม 2 บทที่ 2" },
+      { key:"m3-3", pages:1, title:"พีระมิด กรวย และทรงกลม", chapter:"เล่ม 2 บทที่ 3" },
+      { key:"m3-4", pages:1, title:"ความน่าจะเป็น", chapter:"เล่ม 2 บทที่ 4" },
+      { key:"m3-5", pages:1, title:"อัตราส่วนตรีโกณมิติ", chapter:"เล่ม 2 บทที่ 5" }
+    ]
   },
   math1: { clips:[], practice:[
       { title:"สมการเชิงเส้นตัวแปรเดียว", desc:"รู้จักสมการ แก้สมการ สมการที่มีเศษส่วนและทศนิยม และโจทย์ปัญหา", url:"https://nickybuu.github.io/LinearEQ-m1/" },
       { title:"เศษส่วนและทศนิยม", desc:"บวกลบ คูณหารเศษส่วน ทศนิยมและค่าประจำหลัก บวกลบคูณหารทศนิยม", url:"https://nickybuu.github.io/fraction-decimal-m1/" }
-    ], worksheets:[], summaries:[] },
+    ], worksheets:[], summaries:[
+      { key:"m1-1", pages:1, title:"สมการเชิงเส้นตัวแปรเดียว", chapter:"เล่ม 2 บทที่ 1" },
+      { key:"m1-2", pages:2, title:"อัตราส่วน สัดส่วน และร้อยละ", chapter:"เล่ม 2 บทที่ 2" },
+      { key:"m1-3", pages:1, title:"กราฟและความสัมพันธ์เชิงเส้น", chapter:"เล่ม 2 บทที่ 3" },
+      { key:"m1-4", pages:1, title:"สถิติ (1)", chapter:"เล่ม 2 บทที่ 4" }
+    ] },
   ijso:  { clips:[], practice:[], worksheets:[], summaries:[] },
   math5: { clips:[], practice:[
       { title:"ลำดับ", desc:"ความหมายของลำดับ หาพจน์จากสูตร พจน์ถัดไป และหาพจน์ทั่วไป", url:"https://nickybuu.github.io/sequence-m5/" },
       { title:"ฟังก์ชันและกราฟ", desc:"ฟังก์ชันเชิงเส้น ขั้นบันได เอกซ์โพเนนเชียล และฟังก์ชันประยุกต์", url:"https://nickybuu.github.io/function-m5/" }
-    ], worksheets:[], summaries:[] }
+    ], worksheets:[], summaries:[
+      { key:"m5-1", pages:2, title:"ลำดับและอนุกรม", chapter:"บทที่ 1" },
+      { key:"m5-2", pages:1, title:"ดอกเบี้ยและมูลค่าของเงิน", chapter:"บทที่ 2" }
+    ] }
 };
 
 /* แบบฝึกหัดอื่น ๆ ที่ไม่ได้อยู่ในวิชาที่สอนเทอมนี้ แสดงเฉพาะในคลังสื่อหน้าแรก */
@@ -667,7 +698,7 @@ var TABS = [
     if (state.tab === "clips") drawClips(p, c);
     else if (state.tab === "practice") drawPractice(p, c);
     else if (state.tab === "sheets") drawSheets(p);
-    else if (state.tab === "sum") drawLinks(p, c.summaries, "สรุปความรู้");
+    else if (state.tab === "sum") drawSummaries(p, c.summaries);
     else drawCheck(p);
   }
 
@@ -770,22 +801,23 @@ var TABS = [
 
   /* ---------- คลังสื่อ (หน้าแรก) ---------- */
   function libraryItems(){
-    var quiz = [], clips = [], sheets = [];
+    var quiz = [], clips = [], sheets = [], sums = [];
     Object.keys(CONTENT).forEach(function(k){
       var lv = SUBJECT_LEVEL[k], c = CONTENT[k];
       (c.practice||[]).forEach(function(t){ if (t.url) quiz.push({ level:lv, title:t.title, desc:t.desc, url:t.url }); });
       (c.clips||[]).forEach(function(g){ g.items.forEach(function(it){ clips.push({ level:lv, it:it }); }); });
       (c.worksheets||[]).forEach(function(w){ sheets.push({ level:lv, title:w.title, url:w.url }); });
+      (c.summaries||[]).forEach(function(sm){ sums.push({ level:lv, key:sm.key, pages:sm.pages, title:sm.title, chapter:sm.chapter }); });
     });
     EXTRA_PRACTICE.forEach(function(t){ quiz.push(t); });
-    return { quiz:quiz, clips:clips, sheets:sheets };
+    return { quiz:quiz, clips:clips, sheets:sheets, sums:sums };
   }
-  var LIB_TYPES = [ {id:"all",label:"ทั้งหมด"}, {id:"quiz",label:"แบบฝึกหัด"}, {id:"clips",label:"คลิป"} ];
+  var LIB_TYPES = [ {id:"all",label:"ทั้งหมด"}, {id:"quiz",label:"แบบฝึกหัด"}, {id:"sums",label:"สรุป"}, {id:"clips",label:"คลิป"} ];
   var libState = { level:"all", type:"all" };
   function drawLibrary(){
     var L = libraryItems();
     var levels = [];
-    [L.quiz, L.clips, L.sheets].forEach(function(arr){ arr.forEach(function(x){ if (levels.indexOf(x.level) < 0) levels.push(x.level); }); });
+    [L.quiz, L.clips, L.sheets, L.sums].forEach(function(arr){ arr.forEach(function(x){ if (levels.indexOf(x.level) < 0) levels.push(x.level); }); });
     var order = ["ม.1","ม.2","ม.3","ม.4","ม.5","ม.6","เตรียมสอบ"];
     levels.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); });
     function count(arr){ return arr.filter(function(x){ return libState.level==="all" || x.level===libState.level; }).length; }
@@ -820,6 +852,22 @@ var TABS = [
             el("div",{class:"acts"},[ go, el("a",{class:"btn quiet",href:t.url,target:"_blank",rel:"noopener",text:"เปิดแท็บใหม่"}) ]) ]));
         });
         s1.appendChild(g);
+      }
+    }
+    if (show("sums")){
+      var s4 = sec("สรุปความรู้"), sm = L.sums.filter(pass);
+      if (!sm.length) s4.appendChild(el("p",{class:"lib-empty",text:"ยังไม่มีสรุปความรู้ของระดับชั้นนี้"}));
+      else {
+        /* แยกตามระดับชั้น ม.1 / ม.3 / ม.5 */
+        var lvls = []; sm.forEach(function(x){ if (lvls.indexOf(x.level) < 0) lvls.push(x.level); });
+        lvls.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); });
+        lvls.forEach(function(lv){
+          var grp = el("div",{class:"sumgrp"});
+          grp.appendChild(el("h4",{class:"sumlv",text:"สรุปความรู้ " + lv}));
+          var g4 = el("div",{class:"sums"});
+          sm.filter(function(x){ return x.level === lv; }).forEach(function(x, i){ g4.appendChild(sumCard(x, i, false)); });
+          grp.appendChild(g4); s4.appendChild(grp);
+        });
       }
     }
     if (show("clips")){
@@ -971,6 +1019,56 @@ var TABS = [
     var box = el("div",{class:"res"});
     items.forEach(function(it){ box.appendChild(el("a",{href:it.url,target:"_blank",rel:"noopener",text:it.title})); });
     p.appendChild(box);
+  }
+
+  /* ---------- สรุปความรู้ (ชีทสรุป แสดงเป็นภาพ + ดาวน์โหลด PDF) ---------- */
+  function sumPages(s){ var a = []; for (var i = 1; i <= s.pages; i++) a.push("sum/" + s.key + "-p" + i + ".jpg"); return a; }
+  function openSummary(s){
+    closeQuiz();
+    lastFocus = document.activeElement;
+    var ov = el("div",{class:"qover",id:"qover",role:"dialog","aria-modal":"true","aria-label":"ชีทสรุป " + s.title});
+    var bar = el("div",{class:"qbar"});
+    bar.appendChild(el("span",{class:"qt",text:s.title}));
+    bar.appendChild(el("a",{class:"qdl",href:"sum/" + s.key + ".pdf",download:s.title + ".pdf",text:"ดาวน์โหลด PDF"}));
+    var x = el("button",{type:"button",class:"qclose",text:"ปิด"});
+    x.addEventListener("click", closeQuiz);
+    bar.appendChild(x);
+    var body = el("div",{class:"sumview"});
+    sumPages(s).forEach(function(src, i){
+      body.appendChild(el("img",{src:src, alt:s.title + (s.pages > 1 ? " หน้า " + (i+1) : ""), width:"1241", height:"1754", loading: i ? "lazy" : "eager"}));
+    });
+    ov.appendChild(bar); ov.appendChild(body);
+    document.body.appendChild(ov);
+    document.body.classList.add("noscroll");
+    x.focus();
+  }
+  function sumCard(s, i, showLevel){
+    var card = el("article",{class:"sumcard",style:"--i:" + i});
+    var th = el("button",{type:"button",class:"sumthumb","aria-label":"เปิดอ่านชีทสรุป " + s.title},[
+      el("img",{src:"sum/" + s.key + "-thumb.jpg", alt:"", loading:"lazy", width:"480", height:"679"}) ]);
+    th.addEventListener("click", function(){ openSummary(s); });
+    card.appendChild(th);
+    var t = el("div",{class:"sumtext"});
+    if (showLevel) t.appendChild(el("span",{class:"lv",text:s.level}));
+    t.appendChild(el("h4",{text:s.title}));
+    t.appendChild(el("p",{text:s.chapter + (s.pages > 1 ? " · " + s.pages + " หน้า" : "")}));
+    var acts = el("div",{class:"acts"});
+    var go = el("button",{type:"button",class:"btn",text:"เปิดอ่าน"});
+    go.addEventListener("click", function(){ openSummary(s); });
+    acts.appendChild(go);
+    acts.appendChild(el("a",{class:"btn quiet",href:"sum/" + s.key + ".pdf",download:s.title + ".pdf",text:"PDF"}));
+    t.appendChild(acts);
+    card.appendChild(t);
+    return card;
+  }
+  function drawSummaries(p, items){
+    if (!items || !items.length){
+      p.appendChild(empty("ยังไม่มีสรุปความรู้ของวิชานี้", "สรุปความรู้ของวิชานี้กำลังจัดทำ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      return;
+    }
+    var g = el("div",{class:"sums"});
+    items.forEach(function(s, i){ g.appendChild(sumCard(s, i, false)); });
+    p.appendChild(g);
   }
 
   /* ---------- ตรวจงานค้างส่ง ---------- */
