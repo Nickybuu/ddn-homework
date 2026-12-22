@@ -113,12 +113,12 @@ a{color:inherit}
 .bar .acct{margin-left:auto;display:flex;align-items:center;gap:10px}
 .bar .acct[hidden]{display:none}
 .bar.in .where{display:none}
-.bar .acct b{font-family:"Mali",sans-serif;font-size:var(--body)}
+.bar .acct b{font-family:"Mali",sans-serif;font-size:var(--body);line-height:1.3;text-align:right}
 .bar .acct button{white-space:nowrap;background:var(--surface);border-radius:999px;padding:0 18px;min-height:44px;font-weight:700;transition:background .15s,transform .15s var(--rise)}
 .bar .acct button:hover{background:var(--accent)}
 .bar .acct button:active{transform:scale(.97)}
 @media (max-width:1000px){.bar .where{display:none}}
-@media (max-width:520px){.bar .mark{font-size:var(--small)}.bar.in .mark{display:none}.bar .acct b{font-size:var(--small)}}
+@media (max-width:520px){.bar .mark{font-size:var(--small)}.bar.in .mark{display:none}.bar .acct b{font-size:var(--small)}.bar .acct button{padding:0 14px}.bar.in .logos img+img{display:none}}
 .nw{white-space:nowrap}
 .bar .mark{line-height:1.25;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
 .bar .where{margin-left:auto;font-size:var(--small);opacity:.85}
@@ -128,13 +128,11 @@ a{color:inherit}
 <main id="app"></main>
 
 <style>
-.foot{background:var(--band);color:var(--ink);margin-top:96px;padding:56px var(--margin) 40px}
-.foot .big{font-size:var(--xl);line-height:1.3;letter-spacing:-.02em}
-.foot p{margin-top:18px;max-width:46ch;color:var(--ink)}
+.foot{background:var(--band);color:var(--ink);margin-top:96px;padding:48px var(--margin) 40px}
+.foot p{max-width:46ch;color:var(--ink)}
 .foot small{display:block;margin-top:28px;color:var(--soft);font-size:var(--small)}
 </style>
 <footer class="foot">
-  <div class="big display">ครูนิก</div>
   <p>ครูธนา หมื่นจำนงค์ ครูคณิตศาสตร์ โรงเรียนดัดดรุณี จังหวัดฉะเชิงเทรา คลิปสรุปความรู้ทั้งหมดอยู่ในช่อง YouTube ของครู</p>
   <small>ฉบับร่าง รอครูตรวจก่อนเปิดให้นักเรียนใช้</small>
 </footer>
@@ -234,7 +232,7 @@ a{color:inherit}
   <section class="roomlinks">
     <div class="rl-text">
       <h2>หน้าห้องเรียน</h2>
-      <p>นักเรียนของครูนิกใส่รหัสด้านบนเพื่อเข้าห้องตัวเอง ปุ่มเหล่านี้ไว้ให้คุณครูและผู้สนใจดูตัวอย่างหน้าห้อง</p>
+      <p>นักเรียนของครูธนาใส่เลขประจำตัวนักเรียนด้านบนเพื่อเข้าห้องตัวเอง ปุ่มเหล่านี้ไว้ให้คุณครูและผู้สนใจดูตัวอย่างหน้าห้อง</p>
     </div>
     <div class="rooms" id="levels" aria-label="หน้าห้องเรียน"></div>
   </section>
@@ -363,6 +361,12 @@ a{color:inherit}
 </template>
 
 <script>
+function hello(w){
+  var n=String((w&&w.name)||"").trim().replace(/^(นางสาว|น\.ส\.|เด็กชาย|เด็กหญิง|ด\.ช\.|ด\.ญ\.|นาย|นาง)\s*/,"");
+  var k=String((w&&w.nick)||"").trim();
+  if (!n) return k;
+  return k ? n + " (" + k + ")" : n;
+}
 /* ============================================================
    ข้อมูลทั้งหมดอยู่ตรงนี้ — ครูแก้ที่นี่ที่เดียว หน้าเว็บจะปรับตามเอง
    ============================================================ */
@@ -543,7 +547,14 @@ var TABS = [
     var on = !!(state.student || loadSid());
     a.hidden = !on; bar.classList.toggle("in", on);
     if (!on) return;
-    if (state.student) a.appendChild(el("b",{text:"สวัสดี " + (state.student.who.nick || state.student.who.name)}));
+    if (state.student){
+      var g=document.createElement("b");
+      ("สวัสดี " + hello(state.student.who)).split(" ").forEach(function(w,i){
+        if (i) g.appendChild(document.createTextNode(" "));
+        var sp=document.createElement("span"); sp.className="nw"; sp.textContent=w; g.appendChild(sp);
+      });
+      a.appendChild(g);
+    }
     var o = el("button",{type:"button",text:"ออกจากระบบ"});
     o.addEventListener("click", logout);
     a.appendChild(o);
@@ -624,7 +635,7 @@ var TABS = [
         state.student = d; state.sheets = null; saveSid(v);
         if (r){ showRoom(r.room.id, r.sub); return; }
         sidMsg.textContent = "";
-        sidMsg.appendChild(document.createTextNode("สวัสดี " + (d.who.nick||d.who.name) + " (ม." + d.who.cls + ") ห้องนี้ไม่ได้อยู่ในหน้านี้ "));
+        sidMsg.appendChild(document.createTextNode("สวัสดี " + hello(d.who) + " ม." + d.who.cls + " ห้องนี้ไม่ได้อยู่ในหน้านี้ "));
         sidMsg.appendChild(el("a",{href:CHECK_URL,target:"_blank",rel:"noopener",text:"ดูงานค้างที่หน้าตรวจงาน"}));
       }).catch(function(e){
         sidGo.disabled = false; sidGo.textContent = "เข้าห้องของฉัน";
@@ -712,7 +723,7 @@ var TABS = [
   /* ---------- คลิป ---------- */
   function drawClips(p, c){
     if (!c.clips || !c.clips.length){
-      p.appendChild(empty("ยังไม่มีคลิปของวิชานี้","ครูนิกกำลังเตรียมคลิปอยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      p.appendChild(empty("ยังไม่มีคลิปของวิชานี้","ครูธนากำลังเตรียมคลิปอยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
       return;
     }
     c.clips.forEach(function(g){
@@ -884,14 +895,14 @@ var TABS = [
     }
     if (libState.type==="all"){
       var s3 = sec("ใบงาน");
-      s3.appendChild(el("p",{class:"lib-empty",text:"ใบงานเปิดให้เฉพาะนักเรียนของครูนิก ใส่รหัสนักเรียนด้านบน แล้วเปิดแท็บ \u201cใบงาน\u201d ในห้องของตัวเอง"}));
+      s3.appendChild(el("p",{class:"lib-empty",text:"ใบงานเปิดให้เฉพาะนักเรียนของครูธนา ใส่เลขประจำตัวนักเรียนด้านบน แล้วเปิดแท็บ \u201cใบงาน\u201d ในห้องของตัวเอง"}));
     }
   }
 
   /* ---------- ฝึกโจทย์ ---------- */
   function drawPractice(p, c){
     if (!c.practice || !c.practice.length){
-      p.appendChild(empty("ยังไม่มีแบบฝึกหัดของวิชานี้","ครูนิกกำลังเตรียมโจทย์อยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
+      p.appendChild(empty("ยังไม่มีแบบฝึกหัดของวิชานี้","ครูธนากำลังเตรียมโจทย์อยู่ ไว้มาดูใหม่เร็ว ๆ นี้นะ"));
       return;
     }
     p.appendChild(el("div",{class:"how"},[
@@ -963,9 +974,9 @@ var TABS = [
     var box = el("div",{class:"check"});
     box.appendChild(el("h3",{text:"ใบงาน"}));
     p.appendChild(box);
-    if (!WS_URL){ box.appendChild(el("p",{text:"ครูนิกกำลังเปิดระบบใบงาน ไว้มาดูใหม่เร็ว ๆ นี้นะ"})); return; }
+    if (!WS_URL){ box.appendChild(el("p",{text:"ครูธนากำลังเปิดระบบใบงาน ไว้มาดูใหม่เร็ว ๆ นี้นะ"})); return; }
     if (!state.student){
-      box.appendChild(el("p",{text:"ใบงานเปิดให้เฉพาะนักเรียนของครูนิก ใส่รหัสนักเรียนเพื่อดาวน์โหลดใบงานฉบับนักเรียน"}));
+      box.appendChild(el("p",{text:"ใบงานเปิดให้เฉพาะนักเรียนของครูธนา ใส่เลขประจำตัวนักเรียนเพื่อดาวน์โหลดใบงานฉบับนักเรียน"}));
       box.appendChild(idForm(function(){ drawPanel(); }));
       return;
     }
