@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ห้องเรียนคณิตศาสตร์ ครูนิก · โรงเรียนดัดดรุณี</title>
+<title>ห้องเรียนคณิตศาสตร์น่ารู้กับครูธนา · โรงเรียนดัดดรุณี</title>
 <meta name="claude:search" content="หน้าเว็บห้องเรียนคณิตศาสตร์ออนไลน์ของครูนิก โรงเรียนดัดดรุณี นักเรียนเลือกห้องและวิชา แล้วดูคลิปสรุปความรู้ ฝึกทำโจทย์คละหลายแบบ ใบงาน สรุปความรู้ และตรวจงานค้างส่ง สีพาสเทลน้ำเงินชมพู ตัวอักษรใหญ่ อ่านง่ายบนมือถือ คล้ายหน้าแรกของระบบจัดการชั้นเรียน (LMS) แบบเบา">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,11 +117,13 @@ a{color:inherit}
 .bar .acct button{white-space:nowrap;background:var(--surface);border-radius:999px;padding:0 18px;min-height:44px;font-weight:700;transition:background .15s,transform .15s var(--rise)}
 .bar .acct button:hover{background:var(--accent)}
 .bar .acct button:active{transform:scale(.97)}
-@media (max-width:520px){.bar.in .mark{display:none}.bar .acct b{font-size:var(--small)}}
-.bar .mark{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
+@media (max-width:1000px){.bar .where{display:none}}
+@media (max-width:520px){.bar .mark{font-size:var(--small)}.bar.in .mark{display:none}.bar .acct b{font-size:var(--small)}}
+.nw{white-space:nowrap}
+.bar .mark{line-height:1.25;font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
 .bar .where{margin-left:auto;font-size:var(--small);opacity:.85}
 </style>
-<div class="bar"><span class="logos"><img src="logo-school.png" alt="ตราโรงเรียนดัดดรุณี" width="44" height="44"><img src="logo-math.png" alt="ตรากลุ่มสาระการเรียนรู้คณิตศาสตร์" width="44" height="44"></span><span class="mark">ห้องเรียนครูนิก</span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span><span class="acct" id="acct" hidden></span></div>
+<div class="bar"><span class="logos"><img src="logo-school.png" alt="ตราโรงเรียนดัดดรุณี" width="44" height="44"><img src="logo-math.png" alt="ตรากลุ่มสาระการเรียนรู้คณิตศาสตร์" width="44" height="44"></span><span class="mark"><span class="nw">ห้องเรียนคณิตศาสตร์</span> <span class="nw">ครูธนา หมื่นจำนงค์</span></span><span class="where">โรงเรียนดัดดรุณี · กลุ่มสาระการเรียนรู้คณิตศาสตร์</span><span class="acct" id="acct" hidden></span></div>
 
 <main id="app"></main>
 
@@ -139,15 +141,16 @@ a{color:inherit}
 
 <template id="tpl-home">
   <style>
-  .hero{background:var(--ground);color:var(--ink);padding:clamp(16px,3vw,40px) var(--margin) clamp(40px,6vw,72px);display:grid;gap:28px 48px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"text art" "go facts";align-items:center}
+  .hero{background:var(--ground);color:var(--ink);padding:clamp(16px,3vw,40px) var(--margin) clamp(40px,6vw,72px);display:grid;gap:28px 48px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"text art" "go facts";align-items:center}
   .art{grid-area:art;margin:0;animation:rise .7s var(--rise) .1s both}
   .art img{display:block;width:100%;height:auto;mix-blend-mode:darken}
   .hero .go,.facts{align-self:start}
   .hero-text{grid-area:text}
   .facts{grid-area:facts}
   .hero .go{grid-area:go}
-  .hero h1{font-size:clamp(36px,5.2vw,80px);letter-spacing:-.01em;animation:rise .6s var(--rise) both}
-  .hero .lede{margin-top:20px;font-size:var(--lead);max-width:34ch;color:var(--ink);animation:rise .6s var(--rise) .1s both}
+  .hero h1{font-size:clamp(32px,5.2vw,60px);letter-spacing:-.01em;animation:rise .6s var(--rise) both}
+  .hero .lede{margin-top:20px;font-size:var(--lead);max-width:42ch;color:var(--ink);animation:rise .6s var(--rise) .1s both}
+  .hero .lede2{margin-top:10px;color:var(--soft)}
   .hero .go{margin-top:0;animation:rise .6s var(--rise) .2s both}
   .sid{display:grid;gap:10px;max-width:460px}
   .sid label{font-family:"Mali",sans-serif;font-weight:700;font-size:var(--lead)}
@@ -202,13 +205,14 @@ a{color:inherit}
   <section class="hero">
     <figure class="art"><img id="art" width="1400" height="933" alt="" fetchpriority="high"></figure>
     <div class="hero-text">
-      <h1>ห้องเรียนคณิตศาสตร์ ครูนิก</h1>
-      <p class="lede">นักเรียนใส่รหัสแล้วเข้าห้องของตัวเอง ดูงานค้าง วันลา คลิป และแบบฝึก ส่วนคลังสื่อด้านล่างเปิดให้ทุกคน</p>
+      <h1><span class="nw">ห้องเรียนคณิตศาสตร์</span><wbr><span class="nw">น่ารู้กับครูธนา</span></h1>
+      <p class="lede">นักเรียนที่เรียนกับครูธนา ใส่<span class="nw">เลขประจำตัวนักเรียน</span> <span class="nw">5 หลัก</span> เพื่อ<span class="nw">ตรวจสอบเวลาเรียน</span> <span class="nw">งานค้าง</span> <span class="nw">ดูสรุป</span> <span class="nw">แบบฝึกหัดเพิ่มเติม</span></p>
+      <p class="lede lede2"><span class="nw">นักเรียนอื่น</span>และ<span class="nw">บุคคลที่สนใจ</span> สามารถรับชม<span class="nw">คลังสื่อด้านล่าง</span>ได้เลยครับ</p>
     </div>
     <div class="facts" id="facts"></div>
     <div class="go">
       <form class="sid" id="sid-form" novalidate>
-        <label for="sid">รหัสนักเรียน</label>
+        <label for="sid">เลขประจำตัวนักเรียน</label>
         <div class="row">
           <input id="sid" type="text" inputmode="numeric" maxlength="10" autocomplete="off" enterkeyhint="go" placeholder="เช่น 12345" aria-describedby="sid-msg">
           <button class="btn" id="sid-go" type="submit">เข้าห้องของฉัน</button>
